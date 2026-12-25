@@ -1,6 +1,6 @@
 // The bird we are. Plain numbers only, so the same code flies in the browser and in the tests.
-// The film's rule: a zip starts violently and stops dead, and while we hang still the world keeps moving.
-import { TAU, add, clamp, cross, distance, dot, length, lerp, mix, scale, settle, smooth, sub, toward, unit, zipEase, zipWay } from './maths.js'
+// The film's rule: a zip starts violently, and while we hang still the world keeps moving. The camera is a steady one: it lands softly and hangs quite still.
+import { TAU, add, clamp, cross, distance, dot, length, lerp, mix, scale, smooth, sub, toward, unit, zipEase, zipWay } from './maths.js'
 
 export const FEEL = {
   reach: 112,          // cm, the longest zip
@@ -8,6 +8,7 @@ export const FEEL = {
   attack: 0.62,        // how hard a zip starts, as in the film
   drift: 62,           // cm/s, shifting while we hover
   steep: 1.35,         // rad, how far up and down we can look
+  glide: 24,           // 1/s, how closely the lens follows the bird: it catches up in a tenth of a second and never swings past
   margin: 6,           // cm of air a zip wants around itself
 }
 
@@ -59,20 +60,17 @@ export function landing(from, dir, clear, inside, reach = FEEL.reach) {
   return null
 }
 
-const waves = Array.from({ length: 6 }, (_, k) => Array.from({ length: 6 }, (_, i) => [0.35 + 2.1 * (((k * 7 + i * 11) % 13) / 12), ((k * 5 + i * 3) % 17) * 0.9]))
-const quiver = (k, t) => waves[k].reduce((s, [hz, p]) => s + Math.sin(TAU * hz * t + p), 0) / 3
-
 export class Bird {
   constructor() {
     this.at = [0, 0, 0]; this.yaw = 0; this.pitch = 0; this.roll = 0
     this.v = [0, 0, 0]; this.move = null; this.since = 9; this.way = [0, 0, -1]; this.over = 0
-    this.t = 0; this.effort = 0; this.turning = 0; this.lean = 0
+    this.t = 0; this.effort = 0; this.turning = 0; this.lean = 0; this.eye = [0, 0, 0]
   }
 
   get speed() { return length(this.v) }
   get ahead() { return forward(this.yaw, this.pitch) }
 
-  put(at, yaw = this.yaw, pitch = this.pitch) { this.at = [...at]; this.yaw = yaw; this.pitch = pitch; this.v = [0, 0, 0]; this.move = null; this.since = 9 }
+  put(at, yaw = this.yaw, pitch = this.pitch) { this.at = [...at]; this.eye = [...at]; this.yaw = yaw; this.pitch = pitch; this.v = [0, 0, 0]; this.move = null; this.since = 9 }
 
   /** Fly to a place. yaw and pitch, when given, are where the head ends up unless the player turns it. */
   fly({ to, via = null, seconds, attack = FEEL.attack, yaw = null, pitch = null, over = 0.5, kind = 'zip' }) {
@@ -109,16 +107,16 @@ export class Bird {
     }
     const rate = dt > 0 ? wrap(this.yaw - before) / dt : 0
     this.turning = lerp(this.turning, rate, toward(12, dt))
-    const lean = clamp(-this.turning * 0.075 - dot(this.v, rightOf(this.yaw)) * 0.0011, -0.42, 0.42)
-    this.lean = lerp(this.lean, lean, toward(9, dt))
+    // a hint of a bank, slow enough that a nervous hand on the mouse does not rock the horizon
+    const lean = clamp(-this.turning * 0.018 - dot(this.v, rightOf(this.yaw)) * 0.0004, -0.07, 0.07)
+    this.lean = lerp(this.lean, lean, toward(3.5, dt))
+    this.eye = distance(this.eye, this.at) > 60 ? [...this.at] : mix(this.eye, this.at, toward(FEEL.glide, dt))
     this.effort = lerp(this.effort, clamp(this.speed / 420 + (this.move ? 0.25 : 0)), toward(this.move ? 26 : 7, dt))
     return ended
   }
 
-  /** What the lens sees: the place and turn of the eye with the overshoot, the tremble of hovering and the bank. calm 0 leaves only the flight. */
+  /** What the lens sees: it glides after the bird along the way the bird took, and leans a little into a bend. Nothing trembles and nothing rings: what moves while we hover is the forest. calm 0 leaves only the flight. */
   pose(calm = 1, tilt = 0) {
-    const still = Math.exp(-this.speed / 60) * calm, a = 0.22 * (Math.PI / 180) * still, shake = settle(this.since, this.over) * calm
-    const eye = add(add(this.at, scale(this.way, shake)), [quiver(0, this.t) * 0.045 * still, quiver(1, this.t) * 0.045 * still, quiver(2, this.t) * 0.045 * still])
-    return { eye, yaw: this.yaw + quiver(3, this.t) * a, pitch: this.pitch + quiver(4, this.t) * a, roll: this.lean * calm + tilt + quiver(5, this.t) * a * 1.4 }
+    return { eye: calm ? [...this.eye] : [...this.at], yaw: this.yaw, pitch: this.pitch, roll: this.lean * calm + tilt }
   }
 }

@@ -465,7 +465,7 @@ export class Story {
       this.focus = v.focus; this.blur = Math.min(0.045, 0.016 / v.fstop / v.focus); this.exposure = v.exposure
       return { eye: v.eye, quat: v.quat, focus: v.focus, blur: this.blur, exposure: v.exposure }
     }
-    const p = this.bird.pose(calm, this.stranger.state === 'asks' ? -this.stranger.tilt * 0.5 * calm : 0)
+    const p = this.bird.pose(calm, this.stranger.state === 'asks' ? -this.stranger.tilt * 0.15 * calm : 0)
     return { eye: p.eye, quat: facing(p.yaw, p.pitch, p.roll), focus: this.focus, blur: this.blur, exposure: this.exposure }
   }
 }

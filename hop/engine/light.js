@@ -14,11 +14,27 @@ float noise(vec3 p) { return noise4(p).r; }
 float clouds(vec3 p) { return 0.55 * noise4(p).r + 0.29 * noise4(p * 2.03 + 7.1).g + 0.16 * noise4(p * 4.1 + 3.7).b; }`
 function chance() { const d = new Uint8Array(32 ** 3 * 4); let x = 1234567; for (let i = 0; i < d.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = x & 255 } const t = new THREE.Data3DTexture(d, 32, 32, 32); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.needsUpdate = true; return t }
 
-export const light = () => LIGHT
+/** on: heroes are lit by a place they do not stand in themselves (Hoppy in the forest). Then the forest's own sun falls on every part of them, and what stands around them throws its colour on them. */
+export const PLACED = { on: false }
+export const light = () => (PLACED.on ? '\n#define PLACED\n' : '') + LIGHT
 const LIGHT = /* glsl */ `
 #define PI 3.14159265
 ${PROBE}
 uniform vec3 uSun, uSunRgb, uSky, uHorizon, uFloor, uFill, uFillRgb; uniform highp sampler2DShadow uSunMap; uniform mat4 uSunMatrix; uniform vec4 uBlob[6]; uniform vec4 uLamp[4]; uniform vec3 uLampRgb[4]; uniform sampler2D uPlace; uniform float uPlaced;      // uPlace: one point that says how much sun and sky reach a hero who has a set of his own
+#ifdef PLACED
+uniform highp sampler2DShadow uFar; uniform mat4 uFarMatrix; uniform vec3 uFarEye, uSideward, uUpward;
+// the sun's picture of the whole forest, seen from where this hair is: the shade of a petal moves over him
+float farSun(vec3 p, float mean) {
+  vec3 q = (uFarMatrix * vec4(p + uFarEye + uSun * 0.5, 1.0)).xyz; if (min(q.x, q.y) < 0.0 || max(q.x, max(q.y, q.z)) > 1.0) return mean;
+  vec2 s = 0.8 / vec2(textureSize(uFar, 0)); return 0.25 * (texture(uFar, q + vec3(s.x, s.y, 0.0)) + texture(uFar, q + vec3(-s.x, s.y, 0.0)) + texture(uFar, q + vec3(s.x, -s.y, 0.0)) + texture(uFar, q + vec3(-s, 0.0)));
+}
+// what stands left, right, below, above and behind him in the picture, each as one soft lamp: beside a red petal white fur is not white
+vec3 neighbours(vec3 n) {
+  vec3 m = vec3(dot(n, uSideward), dot(n, uUpward), dot(n, cross(uSideward, uUpward))), w = m * m, mid = texelFetch(uPlace, ivec2(5, 0), 0).rgb;
+  vec3 c = w.x * texelFetch(uPlace, ivec2(m.x < 0.0 ? 1 : 2, 0), 0).rgb + w.y * texelFetch(uPlace, ivec2(m.y < 0.0 ? 3 : 4, 0), 0).rgb + w.z * mid; c = mix(c, mid, 0.25);
+  float l = dot(c, vec3(0.30, 0.55, 0.15)) + 0.01; return mix(vec3(1.0), clamp(c / l, 0.45, 2.0), 0.42) * mix(1.0, clamp(l / 0.13, 0.5, 2.0), 0.75);
+}
+#endif
 float sunAt(vec3 p) { vec3 q = (uSunMatrix * vec4(p, 1.0)).xyz; if (min(q.x, q.y) < 0.0 || max(q.x, max(q.y, q.z)) > 1.0) return 1.0; return texture(uSunMap, q); }
 // a tent over five by five points of the sun's picture in nine looks, each of them already a mean of four (after Ignacio Castano)
 float sunSoft(vec3 p, vec3 n) {
@@ -44,9 +60,17 @@ float coat = 0.0;      // how thick a clear varnish lies on what is being lit: a
 struct Skin { vec3 c; float rough, spec, soft, through, sheen; };      // soft: how far light creeps around the edge; through: how much shines through from behind; sheen: fuzz against the light
 vec3 lit(Skin s, vec3 p, vec3 n, vec3 v, float dark) {
   float nl = dot(n, uSun), wrap = s.soft, shade = sunSoft(p, nl > 0.0 ? n : -n), sun = clamp((nl + wrap) / (1.0 + wrap), 0.0, 1.0); sun *= mix(sun, 1.0, 1.0 - wrap);
-  bool metal = s.spec > 2.0; vec3 creep = mix(vec3(1.0), vec3(1.0, 0.72, 0.62), wrap * smoothstep(0.55, 0.0, nl)); float near = nearby(p, n) * dark; if (uPlaced > 0.0) { vec2 here = texelFetch(uPlace, ivec2(0), 0).rg; shade *= here.x; near *= here.y; }
+  bool metal = s.spec > 2.0; vec3 creep = mix(vec3(1.0), vec3(1.0, 0.72, 0.62), wrap * smoothstep(0.55, 0.0, nl)); float near = nearby(p, n) * dark; if (uPlaced > 0.0) { vec2 here = texelFetch(uPlace, ivec2(0), 0).rg;
+    #ifdef PLACED
+    here.x = mix(here.x, farSun(p, here.x), 0.65);
+    #endif
+    shade *= here.x; near *= here.y; }
+  vec3 rooms = vec3(1.0);
+  #ifdef PLACED
+  if (uPlaced > 0.0) rooms = neighbours(n);
+  #endif
   vec3 e = uSunRgb * shade, dull = metal ? s.c * 0.30 : s.c, f0 = metal ? min(s.c * 1.25 + 0.03, vec3(1.0)) : vec3(0.04 * min(s.spec, 1.6));
-  vec3 c = dull * (e * sun * creep * mix(1.0, dark, 0.35) + ambient(n) * near * mix(vec3(1.0), s.c, (1.0 - near) * 0.5));      // light in a corner has met the thing itself more than once
+  vec3 c = dull * (e * sun * creep * mix(1.0, dark, 0.35) + ambient(n) * rooms * near * mix(vec3(1.0), s.c, (1.0 - near) * 0.5));      // light in a corner has met the thing itself more than once
   c += dull * s.c * e * s.through * max(-nl, 0.0);
   c += dull * uFillRgb * clamp((dot(n, uFill) + 0.6) / 1.6, 0.0, 1.0) * near;      // the wide soft light that travels with the camera, so that a face against a window is still a face
   for (int k = 0; k < 4; k++) { vec3 l = uLamp[k].xyz - p; float d2 = dot(l, l) + 0.05; l /= sqrt(d2); vec3 q = uLampRgb[k] * uLamp[k].w / d2; c += dull * q * clamp((dot(n, l) + wrap) / (1.0 + wrap), 0.0, 1.0); }
@@ -54,11 +78,12 @@ vec3 lit(Skin s, vec3 p, vec3 n, vec3 v, float dark) {
   c *= 1.0 - all * (metal ? 0.0 : 1.0);
   c += e * gloss_(f0, a, n, v, uSun) + uFillRgb * 0.5 * gloss_(f0, max(a, 0.09), n, v, uFill) * near + around(r, s.rough) * all * hide;
   if (coat > 0.0) { vec3 k = allSides(vec3(0.04), 0.14, nv) * coat; c = c * (1.0 - k) + e * coat * gloss_(vec3(0.04), 0.018, n, v, uSun) + around(r, 0.14) * k * hide; }
-  c += s.c * s.sheen * pow(1.0 - nv, 2.5) * (ambient(n) * near + e * (0.35 + 0.65 * max(nl, 0.0)));
+  c += s.c * s.sheen * pow(1.0 - nv, 2.5) * (ambient(n) * rooms * near + e * (0.35 + 0.65 * max(nl, 0.0)));
+  float edge = 1.0 - nv; c += s.c * e * s.through * 2.2 * edge * edge * pow(max(dot(-v, uSun), 0.0), 2.0);      // against the sun the tips of the hairs light up
   return c;
 }`
 
 export const sharedLight = () => ({
   uSun: { value: new THREE.Vector3(0.45, 0.72, 0.52).normalize() }, uSunRgb: { value: new THREE.Vector3(2.75, 2.3, 1.75) }, uSky: { value: new THREE.Vector3(0.62, 0.72, 0.88) }, uHorizon: { value: new THREE.Vector3(0.70, 0.66, 0.60) }, uFloor: { value: new THREE.Vector3(0.46, 0.32, 0.22) },
-  uSunMap: { value: null }, uSunMatrix: { value: new THREE.Matrix4() }, uBlob: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uLamp: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uLampRgb: { value: Array.from({ length: 4 }, () => new THREE.Vector3(1, 0.7, 0.4)) }, uPlace: { value: null }, uPlaced: { value: 0 }, uProbe: { value: null }, uImage: { value: 0 }, uMaps: { value: null }, uTime: { value: 0 }, uNoise: { value: chance() }, uFill: { value: new THREE.Vector3(0.2, 0.4, 1).normalize() }, uFillRgb: { value: new THREE.Vector3(0, 0, 0) },
+  uSunMap: { value: null }, uSunMatrix: { value: new THREE.Matrix4() }, uBlob: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uLamp: { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uLampRgb: { value: Array.from({ length: 4 }, () => new THREE.Vector3(1, 0.7, 0.4)) }, uPlace: { value: null }, uPlaced: { value: 0 }, uFar: { value: null }, uFarMatrix: { value: new THREE.Matrix4() }, uFarEye: { value: new THREE.Vector3() }, uSideward: { value: new THREE.Vector3(1, 0, 0) }, uUpward: { value: new THREE.Vector3(0, 1, 0) }, uProbe: { value: null }, uImage: { value: 0 }, uMaps: { value: null }, uTime: { value: 0 }, uNoise: { value: chance() }, uFill: { value: new THREE.Vector3(0.2, 0.4, 1).normalize() }, uFillRgb: { value: new THREE.Vector3(0, 0, 0) },
 })

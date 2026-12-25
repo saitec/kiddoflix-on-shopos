@@ -228,7 +228,7 @@ void main() {
   c *= uExposure * exp2(texelFetch(uPupil, ivec2(0), 0).r);
   c *= mix(vec3(1.0), vec3(1.06, 1.0, 0.90), uWarmth); c = film(c); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(mix(vec3(l), c, uRich), 0.0); c = c * mix(vec3(1.0), uLightTone, smoothstep(0.25, 0.9, l)) + uShadeTone * (1.0 - smoothstep(0.0, 0.35, l)) * 0.02; c = pow(max(c, 0.0), vec3(1.0 / 2.2));
   c = mix(c, c * c * (3.0 - 2.0 * c), 0.30); vec2 q = (vUv * 2.0 - 1.0) * vec2(wide, 1.0); float r2 = dot(q, q) / (wide * wide + 1.0); c *= exp2(-0.30 * r2 * r2);
-  float g = hash(gl_FragCoord.xy + fract(uFrame * 0.618034) * 961.0) - 0.5; c += g * uGrain * (0.4 + 2.0 * l * (1.0 - l)); colour = vec4(mix(c, uFadeTo, uFade), 1.0);
+  float g = hash(gl_FragCoord.xy + fract(uFrame * 0.618034) * 961.0) - 0.5; c += g * uGrain * (0.4 + 2.0 * l * (1.0 - l)); colour = vec4(mix(c, uFadeTo, uFade) + (hash(gl_FragCoord.xy * 1.7 + 31.0) + hash(gl_FragCoord.yx * 1.3 + 7.0) - 1.0) / 255.0, 1.0);      // no steps in soft skies
 }`
 
 const triangle = new THREE.BufferGeometry(); triangle.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3))
@@ -251,7 +251,7 @@ export class Lens {
       mist: new Pass(mist, { ...v, ...this.air, uFocal: this.glass.uFocal, uSunMap: shared.uSunMap, uSunMatrix: shared.uSunMatrix, uSun: shared.uSun, uSunRgb: shared.uSunRgb, uProject: this.project }, { uOutside: '0.35', ...(quality.fine && { CONTACT: '' }) }), mirror: new Pass(mirror, { ...v, uFrom: u(null), uScene: u(null), uProject: this.project }), varnish: new Pass(varnish, { ...v, uFrom: u(null), uAdd: u(null) }), settle: new Pass(settle, { ...v, ...this.way, uFrom: u(null), uPast: u(null), uKeepOn: u(0) }), flare: new Pass(flare, { uFrom: u(null) }), pupil: new Pass(pupil, { uFrom: u(null), uHad: u(null), uExposure: u(1), uQuick: u(1) }), calm: new Pass(calm, { ...v, uFrom: u(null) }), compose: new Pass(compose, { ...v, uScene: u(null), uMist: u(null) }),
       prepare: new Pass(prepare, { ...v, ...this.glass, uFrom: u(null) }), gather: new Pass(gather, { ...v, uFrom: u(null), uSide: u(null), uTaps: u(quality.taps), uLargest: u(20) }), even: new Pass(even, { ...v, uFrom: u(null), uSide: u(null), uRing: u(2) }), focus: new Pass(focus, { ...v, ...this.glass, uFrom: u(null), uSoft: u(null) }),
       smear: new Pass(smear, { ...v, uFrom: u(null), ...this.way, uShutter: u(0) }, { LOOKS: old.samples ? 16 : 8 }), shrink: new Pass(shrink, { uFrom: u(null), uKeep: u(0), uMilk: u(0.22) }), grow: new Pass(grow, { uFrom: u(null), uAdd: u(null), uSpread: u(1) }),
-      last: new Pass(last, { uFrom: u(null), uGlow: u(null), uExposure: u(1), uWide: u(null), uFlare: u(null), uPupil: u(null), uMilky: u(0.07), uFringe: u(quality.fine ? 0.010 : 0), uCrisp: u(0.16), uFlaring: u(quality.fine ? 0.10 : 0), uShadeTone: u(new THREE.Vector3(0.05, 0.12, 0.34)), uLightTone: u(new THREE.Vector3(1.035, 1.0, 0.95)), uGlowing: u(0.06), uGrain: u(0.016), uFrame: v.uFrame, uFade: u(0), uFadeTo: u(new THREE.Vector3(0.02, 0.01, 0.03)), uRich: u(1.12), uWarmth: u(0) }, {}),
+      last: new Pass(last, { uFrom: u(null), uGlow: u(null), uExposure: u(1), uWide: u(null), uFlare: u(null), uPupil: u(null), uMilky: u(0.07), uFringe: u(quality.fine ? 0.004 : 0), uCrisp: u(0.16), uFlaring: u(quality.fine ? 0.10 : 0), uShadeTone: u(new THREE.Vector3(0.05, 0.12, 0.34)), uLightTone: u(new THREE.Vector3(1.035, 1.0, 0.95)), uGlowing: u(0.06), uGrain: u(0.016), uFrame: v.uFrame, uFade: u(0), uFadeTo: u(new THREE.Vector3(0.02, 0.01, 0.03)), uRich: u(1.12), uWarmth: u(0) }, {}),
     }
   }
   size(w, h) {
@@ -264,7 +264,7 @@ export class Lens {
   }
   /** Before the scene is drawn: move the picture by a part of a point, another one every time (Halton 2, 3). calm() takes it back. */
   shift(camera) {
-    this.now.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b) } return r }, k = (this.view.uFrame.value % 8) + 1, e = camera.projectionMatrix.elements; this.held = [e[8], e[9]]; e[8] += ((halton(k, 2) - 0.5) * 2) / this.w; e[9] += ((halton(k, 3) - 0.5) * 2) / this.h
+    this.now.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b) } return r }, k = (this.view.uFrame.value % 8) + 1, e = camera.projectionMatrix.elements; this.held = [e[8], e[9]]; if (this.alone) return; e[8] += ((halton(k, 2) - 0.5) * 2) / this.w; e[9] += ((halton(k, 3) - 0.5) * 2) / this.h
   }
   still(camera) { const e = camera.projectionMatrix.elements; [e[8], e[9]] = this.held }
   /** Everything that moves by itself draws the way it went. movers: groups or meshes. */
@@ -277,15 +277,16 @@ export class Lens {
 
   /** After the scene is drawn into this.scene: finish the picture on target (null is the screen). */
   finish(camera, target = null) {
+    this.before?.()      // the bench may hold something back (panel.js)
     const { renderer: r, passes: p, view: v, glass: g } = this; v.uEye.value.copy(camera.position); v.uNearFar.value.set(camera.near, camera.far)
     const now = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), first = this.fresh; v.uUnproject.value.copy(now).invert(); this.project.value.copy(now); if (first) this.was.copy(this.now); this.went(camera); p.pupil.uniforms.uQuick.value = this.fresh ? 1 : 0.03; this.fresh = false      // after a jump nothing is smeared, and nothing is carried along
     g.uFocal.value = this.h / 2 / Math.tan((camera.fov * Math.PI) / 360)
     p.mist.draw(r, this.mistA); p.calm.uniforms.uFrom.value = this.mistA.texture; p.calm.draw(r, this.mistB); p.compose.uniforms.uScene.value = this.scene.texture; p.compose.uniforms.uMist.value = this.mistB.texture; p.compose.draw(r, this.a)
     let from = this.a, to = this.b; const swap = () => { from = to; to = to === this.a ? this.b : this.a }
-    if (this.quality.fine) {      // the floor's mirror, at half the size, evened out as the mist is
+    if (this.quality.fine && !this.dull && this.seen !== 'Occlusion and air') {      // the floor's mirror, at half the size, evened out as the mist is
       p.mirror.uniforms.uFrom.value = from.texture; p.mirror.uniforms.uScene.value = this.scene.texture; p.mirror.draw(r, this.mistA); p.calm.uniforms.uFrom.value = this.mistA.texture; p.calm.draw(r, this.mistB); p.varnish.uniforms.uFrom.value = from.texture; p.varnish.uniforms.uAdd.value = this.mistB.texture; p.varnish.draw(r, to); swap()
     }
-    p.settle.uniforms.uFrom.value = from.texture; p.settle.uniforms.uPast.value = this.pasts[0].texture; p.settle.uniforms.uKeepOn.value = first ? 0 : 1; p.settle.draw(r, this.pasts[1]); this.pasts.reverse(); from = this.pasts[0]; to = this.a
+    p.settle.uniforms.uFrom.value = from.texture; p.settle.uniforms.uPast.value = this.pasts[0].texture; p.settle.uniforms.uKeepOn.value = first || this.alone ? 0 : 1; p.settle.draw(r, this.pasts[1]); this.pasts.reverse(); from = this.pasts[0]; to = this.a
     p.pupil.uniforms.uFrom.value = from.texture; p.pupil.uniforms.uHad.value = this.pupils[0].texture; p.pupil.uniforms.uExposure.value = p.last.uniforms.uExposure.value; p.pupil.draw(r, this.pupils[1]); this.pupils.reverse()
     if (this.quality.taps && g.uOpening.value > 0) {
       const z = 1 / g.uFocus.value, most = Math.min(0.03 * this.h, Math.max(2, g.uFocal.value * g.uOpening.value * Math.max(z, 1 / 2.4 - z) * 0.5)); p.prepare.uniforms.uFrom.value = from.texture; p.prepare.draw(r, this.halfA)
