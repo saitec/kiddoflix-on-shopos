@@ -40,7 +40,16 @@ Everything made so far for *Wild Wild School*, in one place. It starts with five
 
 Each lead is a real 3D model with fur strands, stitched cloth, wet eyes and a rig you can pose. Open the `.blend` files in Blender, or drive them from a text file.
 
-Six 4K character sheets are rendering and will appear here.
+![Hoppy character sheet](demo/cast/hoppy.jpg)
+
+![Bear principal character sheet](demo/cast/bear.jpg)
+
+| | |
+|---|---|
+| ![Tiger](demo/cast/tiger.jpg) | ![Elephant](demo/cast/elephant.jpg) |
+| ![Monkey](demo/cast/monkey.jpg) | ![Giraffe teacher](demo/cast/giraffe.jpg) |
+
+Every sheet is 4K: one beauty shot, a four-way turnaround, six faces, two close-ups and the colours. Click one to zoom in. 🔎
 
 ## 🎥 Plan the shot, then finish it
 
@@ -62,7 +71,13 @@ One text file holds the cameras and the acting. It makes the storyboard, the mov
                                         +-----------------+
 ```
 
+Here is a frame from Hoppy's Big Show and Tell, planned again from scratch:
+
+![Episode frame, preview, final and depth guide](demo/stills/box-match.jpg)
+
 If you finish shots in a video model, export the **depth**, **normal** or **ID** guides. They tell the model where everyone stands. The character sheets tell it who they are.
+
+![Depth, normal and ID guides](demo/stills/guides.jpg)
 
 ## 🎮 Play as Hoppy
 
@@ -303,6 +318,8 @@ kiddoflix-on-shopos/
 |   `-- kiddo-continuity/    check an episode
 |-- games/                   Hoppy's two browser games
 `-- demo/
+    |-- cast/                six character sheets
+    |-- previs/              preview and guide videos
     |-- looks/               before and after for all 32 looks
     |-- before/              original shots
     |-- after/               restyled shots and paper clips
