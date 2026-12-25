@@ -1,0 +1,5 @@
+.venv/
+build/
+exports/
+refs/source.mp4
+__pycache__/
