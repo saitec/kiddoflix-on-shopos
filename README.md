@@ -1,50 +1,152 @@
-# Kiddo Flix skills
+# 🐰🎬 Kiddo Flix skills
 
-Four Claude skills for *Wild Wild School*. Each one runs in code. They were built from, and tested on, the five finished episodes: Sports Day Mix-Up, Sleeping Principal, Bubble Trouble, Hoppy's Big Show and Tell, and The Lunchbox Avalanche.
+```text
+  _  ___     _     _         _____ _ _
+ | |/ (_) __| | __| | ___   |  ___| (_)_  __
+ | ' /| |/ _` |/ _` |/ _ \  | |_  | | \ \/ /
+ | . \| | (_| | (_| | (_) | |  _| | | |>  <
+ |_|\_\_|\__,_|\__,_|\___/  |_|   |_|_/_/\_\
+
+        (\ /)
+        ( . .)   One ear up, one ear down.
+        c(")(")  Same bunny in every shot.
+```
+
+Four Claude skills for *Wild Wild School*. Every one runs in code. We built and tested them on five finished episodes:
+
+- 🏃 Sports Day Mix-Up
+- 😴 Sleeping Principal
+- 🫧 Bubble Trouble
+- 🎁 Hoppy's Big Show and Tell
+- 🥪 The Lunchbox Avalanche
+
+The 3D episodes stay the main show. These skills cover what goes around and inside them: a dream, a title card, a hand-washing song, and the check before you upload.
+
+## 🧰 The four skills
 
 | Skill | Use it when | What comes out |
 |---|---|---|
-| [`kiddo-looks`](skills/kiddo-looks/SKILL.md) | A scene should feel like a dream, a memory, a lesson or a song | One look, with the reason and the recipe |
-| [`kiddo-restyle`](skills/kiddo-restyle/SKILL.md) | You have a finished shot and want it in another look | The same shot, restyled, with its sound |
-| [`kiddo-paper-scene`](skills/kiddo-paper-scene/SKILL.md) | You need a title card, a lesson recap or a song scene | A new clip drawn in code with your cast |
-| [`kiddo-continuity`](skills/kiddo-continuity/SKILL.md) | An episode is about to ship, or a clip is about to be generated | A list of joins to check, and a prompt block that prevents the errors |
+| 🎨 [`kiddo-looks`](skills/kiddo-looks/SKILL.md) | A scene should feel like a dream, a memory, a lesson or a song | One look, with the reason and the recipe |
+| 🖌️ [`kiddo-restyle`](skills/kiddo-restyle/SKILL.md) | You have a finished shot and want it in another look | The same shot, restyled, with its sound |
+| ✂️ [`kiddo-paper-scene`](skills/kiddo-paper-scene/SKILL.md) | You need a title card, a lesson recap or a song scene | A new clip drawn in code with your cast |
+| 🔍 [`kiddo-continuity`](skills/kiddo-continuity/SKILL.md) | An episode is about to ship, or a clip is about to be generated | A list of joins to check, and prompt blocks that keep the school the same |
 
-The 3D episodes stay the main show. These skills cover what is around and inside them.
+## 🗺️ How they fit together
 
-## Before and after
+```text
+      an idea                               a finished episode
+         |                                          |
+         v                                          v
+  +--------------+                         +------------------+
+  | kiddo-looks  |                         | kiddo-continuity |
+  | pick a look  |                         | check the joins  |
+  +------+-------+                         +--------+---------+
+         |                                          |
+    +----+---------------+                  +-------+-------+
+    |                    |                  |               |
+    v                    v                  v               v
++---------------+ +-------------------+  all good       fix a join
+| kiddo-restyle | | kiddo-paper-scene |     |               |
+| old shot,     | | new clip,         |     v               v
+| new surface   | | drawn from zero   |   ship it     cut away, restyle
++---------------+ +-------------------+               or regenerate
+```
+
+## 🪄 Before and after
 
 Your shot is on the left. The same shot after the code runs is on the right. No image or video model was used.
 
-**Riso.** Sports Day Mix-Up, 1:14
-![](demo/stills/riso-sports-day.jpg)
-**Gouache.** The Lunchbox Avalanche, 1:42
-![](demo/stills/gouache-lunchbox.jpg)
-**Chalk.** Bubble Trouble, 1:34
-![](demo/stills/chalk-bubble-trouble.jpg)
-**Night glow.** Hoppy's Big Show and Tell, 1:30
-![](demo/stills/nightglow-show-and-tell.jpg)
-**Cel.** Sleeping Principal, 1:27
-![](demo/stills/cel-sleeping-principal.jpg)
+### 🏃 Riso: Sports Day Mix-Up, 1:14
 
-## Drawn from nothing
+Three inks on cream paper lift a dark shot. Best for races, chases and big physical gags.
+
+![Sports Day before and after, riso](demo/stills/riso-sports-day.jpg)
+
+### 🥪 Gouache: The Lunchbox Avalanche, 1:42
+
+Soft storybook paint. Best for memories, stories within the story and happy endings.
+
+![Lunchbox before and after, gouache](demo/stills/gouache-lunchbox.jpg)
+
+### 🫧 Chalk: Bubble Trouble, 1:34
+
+The shot is drawn on the classroom board. Best for how-to moments, counting and spelling.
+
+![Bubble Trouble before and after, chalk](demo/stills/chalk-bubble-trouble.jpg)
+
+### 🌙 Night glow: Hoppy's Big Show and Tell, 1:30
+
+The same room with the lights out. Best for bedtime cuts and magic.
+
+![Show and Tell before and after, night glow](demo/stills/nightglow-show-and-tell.jpg)
+
+### 😴 Cel: Sleeping Principal, 1:27
+
+Flat colour and brown ink. Best for slapstick, trailers and stickers.
+
+![Sleeping Principal before and after, cel](demo/stills/cel-sleeping-principal.jpg)
+
+▶️ Watch them move: originals in [`demo/before`](demo/before), results in [`demo/after`](demo/after).
+
+## ✂️ Drawn from nothing
 
 All six characters are paper puppets in [`cast.js`](skills/kiddo-paper-scene/lib/cast.js). They cannot drift between shots, because each one is a function.
 
-![](demo/stills/cast.jpg)
-![](demo/stills/handwash-recap.jpg)
-![](demo/stills/title.jpg)
+🐰 Hoppy · 🐘 Elephant · 🐯 Tiger · 🦒 Giraffe · 🐵 Monkey · 🐻 Bear
 
-The clips are in [`demo/after`](demo/after). The original shots are in [`demo/before`](demo/before).
+![The six paper puppets](demo/stills/cast.jpg)
 
-## What the checker found
+The hand-washing recap shows each step three ways: the action, the icon and one word. A child who cannot read can still follow.
 
-Every episode cuts at 30, 60 and 90 seconds, which points to four 30-second clips joined together. The set or a prop changes at several of those joins. See [the findings](demo/continuity/FINDINGS.md).
+```text
+  [ Wet ] --> [ Soap ] --> [ Scrub ] --> [ Rinse ] --> [ Dry ] --> Clean hands!
+```
 
-## Install
+![Hand-washing recap](demo/stills/handwash-recap.jpg)
+
+Title cards need no new code. Give the script a title, a cast and a background colour.
+
+![Bubble Trouble title card](demo/stills/title.jpg)
+
+## 🔍 What the checker found
+
+Every episode cuts at about 30, 60 and 90 seconds, which points to four 30-second clips joined together. The set or a prop changes at several of those joins.
+
+```text
+  0:00        0:30        1:00        1:30        2:00
+   |-----------|-----------|-----------|-----------|
+      clip 1   ^   clip 2  ^   clip 3  ^   clip 4
+               |           |           |
+               +--- look here first ---+
+```
+
+- 🎁 **Show and Tell:** a cardboard box becomes a treasure chest.
+- 🐯🐯 **Show and Tell:** two identical tigers sit in the audience at 1:16.
+- 🏟️ **Sports Day:** four different fields in one episode.
+- 🚰 **Bubble Trouble:** a brass tap, then two different steel ones.
+
+The sets are also very orange, so the tiger, giraffe and monkey can sink into the walls:
+
+```text
+  Sleeping Principal  ############################  71%
+  Show and Tell       #########################     62%
+  Lunchbox            ########################      60%
+  Bubble Trouble      ###################           48%
+  Sports Day          #########                     22%
+                      share of the average frame that is orange
+```
+
+📋 Every join, with a suggested fix, is in [the findings](demo/continuity/FINDINGS.md).
+
+## 🚀 Install
+
+You need Python 3, Node and `ffmpeg`. From this folder, copy the skills into Claude Code:
 
 ```bash
-cp -r skills/* ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/
 ```
+
+Then install what the scripts use:
 
 ```bash
 pip install numpy opencv-python-headless
@@ -54,10 +156,73 @@ pip install numpy opencv-python-headless
 npm install playwright && npx playwright install chromium
 ```
 
-You also need `ffmpeg`. Then ask Claude, for example: "Make a title card for The Lunchbox Avalanche", or "Restyle 1:14 to 1:20 of Sports Day in riso".
+## 💬 Ask in plain words
 
-## Credit
+- 🎨 "Which look suits the scene where Hoppy remembers his first day?"
+- 🖌️ "Restyle 1:14 to 1:20 of Sports Day in riso."
+- ✂️ "Make a title card for The Lunchbox Avalanche with the elephant and the monkey."
+- 🧼 "Make a recap that teaches tidying up in four steps."
+- 🔍 "Check this episode before we upload it."
 
-The idea of a look atlas, and the list of looks we started from, come from [Frame Atlas](https://github.com/lhlGitHub/frame-atlas) by Hailey ([@HaileyAILabs](https://x.com/HaileyAILabs)). That repo has no licence, so nothing is copied from it: no images and no prompts. The recipes, prompts and code here are new. The font is Baloo 2 (SIL Open Font License).
+## ⌨️ Or run the scripts yourself
 
-The episode footage in `demo` and the characters belong to Kiddo Flix.
+Restyle six seconds, starting at 1:14:
+
+```bash
+python3 skills/kiddo-restyle/scripts/restyle.py episode.mov out.mp4 --look riso --start 74 --dur 6
+```
+
+Test one frame first, because it takes only a few seconds:
+
+```bash
+python3 skills/kiddo-restyle/scripts/restyle.py episode.mov test.png --look gouache --start 101
+```
+
+Render a title card:
+
+```bash
+node skills/kiddo-paper-scene/scripts/render.mjs title out.mp4 --q "title=The Lunchbox|Avalanche&cast=elephant,monkey,hoppy,giraffe&ground=green"
+```
+
+Check an episode:
+
+```bash
+python3 skills/kiddo-continuity/scripts/qc.py episode.mov --out report
+```
+
+## 📏 House rules
+
+1. 🏠 **3D is home.** Use one extra look per episode, for one reason, then come back.
+2. 👂 **Identity beats style.** If a look loses Hoppy's flopped ear or the elephant's blue glasses, change the look.
+3. 👀 **Eyes stay readable.** Check every shot at phone size.
+4. 🧊 **Cool the wall.** The cast is warm, so the background should not be.
+5. 🚫 **No flicker.** Grain and brush marks stay fixed to the page.
+6. 🔢 **Count the cast.** The checker cannot spot a second tiger, so a person has to.
+
+## 📁 What is in the folder
+
+```text
+kiddoflix-skills/
+|-- skills/
+|   |-- kiddo-looks/         pick a look
+|   |-- kiddo-restyle/       change a finished shot
+|   |-- kiddo-paper-scene/   draw a new clip
+|   `-- kiddo-continuity/    check an episode
+`-- demo/
+    |-- before/              original shots
+    |-- after/               restyled shots and paper clips
+    |-- stills/              the pictures on this page
+    `-- continuity/          findings, join sheets and numbers
+```
+
+## ⚠️ Good to know
+
+- 🎵 The music in the hand-washing recap is a placeholder. Swap in the show's own music and voice.
+- 💡 The flash count is a first screen. The spinning fan at 1:20 in Lunchbox needs a proper photosensitivity test.
+- 📝 Only Hoppy's name appears in the episode titles. Please add the others to the [show bible](skills/kiddo-continuity/references/bible.md).
+
+```text
+   (\ /)   .------------------.
+   ( . .)  | Class dismissed! |
+   c(")(") '------------------'
+```
