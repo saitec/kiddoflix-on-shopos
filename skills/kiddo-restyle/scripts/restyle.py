@@ -10,48 +10,9 @@ ramp is a constant, so the result does not boil or flicker.
 """
 import argparse, subprocess, sys
 from concurrent.futures import ProcessPoolExecutor
-from functools import lru_cache
 import cv2, numpy as np
-
-F = np.float32
-def rgb(h): return np.array([int(h[i:i+2], 16) for i in (1, 3, 5)], F) / 255
-def smooth(a, lo, hi): t = np.clip((a - lo) / (hi - lo), 0, 1); return t * t * (3 - 2 * t)
-def luma(x): return x @ np.array([.299, .587, .114], F)
-def blur(x, s): return cv2.GaussianBlur(x, (0, 0), s)
-
-@lru_cache(None)
-def noise(h, w, scale, seed):
-    r = np.random.default_rng(seed).standard_normal((int(h / scale) + 2, int(w / scale) + 2)).astype(F)
-    n = cv2.resize(r, (w, h), interpolation=cv2.INTER_CUBIC)
-    return (n - n.mean()) / n.std()
-
-def paper(h, w, seed=1):
-    u = h / 1080
-    return .6 * noise(h, w, max(1, 1.6 * u), seed) + .4 * noise(h, w, 7 * u, seed + 1)
-
-def flat(x, passes=2):
-    """Remove fur, wood grain and render noise but keep silhouettes."""
-    h, w = x.shape[:2]; s = 540 / h
-    y = cv2.resize(x, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
-    for _ in range(passes): y = cv2.bilateralFilter(y, 9, .12, 6)
-    return cv2.resize(y, (w, h), interpolation=cv2.INTER_CUBIC).clip(0, 1)
-
-def lines(x, sigma=1.5, gain=22, thr=.012):
-    """Ink coverage 0..1 from a difference of Gaussians; thick where the form turns."""
-    u = x.shape[0] / 1080; g = luma(x)
-    d = blur(g, sigma * u * 1.7) - blur(g, sigma * u)
-    return np.clip((d - thr) * gain, 0, 1)
-
-def sat(x, k): g = luma(x)[..., None]; return np.clip(g + (x - g) * k, 0, 1)
-
-def cool_wood(x, amount):
-    """Wild Wild School sets are orange on orange. Push only the wood hues toward a
-    muted neutral so that the cast, who share those hues at higher contrast, separate."""
-    hsv = cv2.cvtColor(x, cv2.COLOR_RGB2HSV); hue, s, v = cv2.split(hsv)
-    m = smooth(hue, 8, 16) * (1 - smooth(hue, 30, 40)) * smooth(s, .45, .7) * (1 - smooth(v, .82, .95))
-    m = blur(m, 6 * x.shape[0] / 1080)[..., None] * amount
-    g = luma(x)[..., None]
-    return x * (1 - m) + np.clip(g * rgb('#D9C9B2') * 1.25, 0, 1) * m
+from brushes import *
+from atlas import MORE
 
 # ---------- looks ----------
 def riso(x):
@@ -71,23 +32,9 @@ def riso(x):
     return out
 
 def gouache(x):
-    h, w = x.shape[:2]; u = h / 1080; y = cool_wood(x, .55)
-    for r in (max(2, round(5 * u)), max(1, round(3 * u))):           # Kuwahara: pick the calmest quadrant
-        g = luma(y); n = 2 * r + 1; best = np.full((h, w), 9, F); acc = y.copy()
-        for ax in (0, n - 1):
-            for ay in (0, n - 1):
-                f = lambda q: cv2.boxFilter(q, -1, (n, n), anchor=(ax, ay), borderType=cv2.BORDER_REFLECT)
-                v = f(g * g) - f(g) ** 2; m = f(y); t = v < best
-                best = np.where(t, v, best); acc[t] = m[t]
-        y = acc
-    lab = cv2.cvtColor(y.astype(F), cv2.COLOR_RGB2LAB)
-    L = lab[..., 0]; q = 100 / 9; lab[..., 0] = .35 * L + .65 * q * (np.floor(L / q) + smooth(L / q % 1, .35, .65))
-    lab[..., 1:] *= 1.12
-    y = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB).clip(0, 1)
-    brush = cv2.GaussianBlur(noise(h, w, max(1, 1.5 * u), 5), (0, 0), sigmaX=16 * u, sigmaY=.8 * u); brush /= brush.std()
-    y *= (1 + .035 * brush + .015 * paper(h, w))[..., None]
-    keep = blur(smooth(lines(x, 1.2, 30, .006), .1, .6), 2 * u)[..., None] * .55     # faces and glasses stay readable
-    y = y * (1 - keep) + sat(x, 1.05) * keep
+    h, w = x.shape[:2]; u = h / 1080
+    y = steps(paint(cool_wood(x, .55)), 9, .65, .15, 1.12)
+    y = keep_faces(y * (1 + .035 * dry(h, w) + .015 * paper(h, w))[..., None], sat(x, 1.05))
     pencil = lines(x, 1.3, 14, .016) * np.clip(.75 + .35 * noise(h, w, max(1, 1.5 * u), 8), 0, 1)
     return y * (1 - pencil[..., None] * .75 * (1 - rgb('#3A2433')))
 
@@ -126,18 +73,20 @@ def chalk(x):
     rim = np.clip(lines(1 - x, 2.4, 20, .016) * (.75 + .35 * n), 0, 1)[..., None]
     return out * (1 - rim * .7) + rgb('#FFF9E8') * rim * .7
 
-LOOKS = {  # name: (function, hold in frames, one line)
-  'riso': (riso, 2, 'three inks on cream stock, slight misprint'),
-  'gouache': (gouache, 2, 'storybook paint with pencil edges'),
-  'cel': (cel, 1, 'flat Saturday-morning cel with brown ink'),
-  'nightglow': (nightglow, 1, 'indigo night, only warm light stays warm'),
-  'chalk': (chalk, 3, 'coloured chalk on the classroom board'),
+LOOKS = {  # name: (function, hold in frames, atlas number, one line)
+  'riso': (riso, 2, 201, 'three inks on cream stock, slight misprint'),
+  'gouache': (gouache, 2, 217, 'storybook paint with pencil edges'),
+  'cel': (cel, 1, 113, 'flat Saturday-morning cel with brown ink'),
+  'nightglow': (nightglow, 1, 108, 'indigo night, only warm light stays warm'),
+  'chalk': (chalk, 3, 0, 'coloured chalk on the classroom board'),
+  **MORE,
 }
+NUM = {str(v[2]): k for k, v in LOOKS.items() if v[2]}
 
 def reader(path, start, dur, h, fps):
     w = h * 16 // 9
     vf = f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={fps}'
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(start), '-t', str(dur), '-i', path, '-vf', vf,
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(start), '-t', str(dur), '-i', path, '-an', '-vf', vf,
                           '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     n = w * h * 3
     while len(b := p.stdout.read(n)) == n: yield np.frombuffer(b, np.uint8).reshape(h, w, 3)
@@ -150,12 +99,14 @@ def work(a):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('src', nargs='?'); ap.add_argument('out', nargs='?')
-    ap.add_argument('--look', choices=LOOKS); ap.add_argument('--start', type=float, default=0)
+    ap.add_argument('--look', type=lambda k: NUM.get(k, k), choices=LOOKS, metavar='NAME_OR_NUMBER'); ap.add_argument('--start', type=float, default=0)
     ap.add_argument('--dur', type=float, default=5); ap.add_argument('--height', type=int, default=1080)
     ap.add_argument('--fps', type=int, default=24); ap.add_argument('--jobs', type=int, default=4)
+    ap.add_argument('--wall', type=float, default=1, help='0..1, how far the wooden set is repainted')
     ap.add_argument('--list', action='store_true'); a = ap.parse_args()
     if a.list or not (a.src and a.out and a.look):
-        print('\n'.join(f'{k:10} {v[2]}' for k, v in LOOKS.items())); return 0 if a.list else 2
+        print('\n'.join(f'{v[2] or "-":>4} {k:11} {v[3]}' for k, v in sorted(LOOKS.items(), key=lambda i: i[1][2] or 999))); return 0 if a.list else 2
+    WALL[0] = a.wall
     still = a.out.endswith('.png'); frames = list(reader(a.src, a.start, 1 / a.fps if still else a.dur, a.height, a.fps))
     if not frames: sys.exit('no frames read: check --start against the clip length')
     if still: cv2.imwrite(a.out, work((frames[0], a.look))[..., ::-1]); return 0

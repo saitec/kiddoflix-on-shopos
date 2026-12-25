@@ -1,0 +1,11 @@
+{
+  "title": "Hoppy hides behind the gift box, matched to the episode frame",
+  "set": "stage", "fps": 24, "size": [1920, 1080], "exposure": -0.35, "depth": [3.6, 9],
+  "cast": { "hoppy": { "at": [2.35, 0.35], "turn": 0 } },
+  "props": { "gift": { "at": [2.35, -0.55] } },
+  "shots": [
+    { "name": "peek", "sec": 3, "board": 0.6,
+      "camera": [{ "t": 0, "at": [2.65, -5.8, 1.02], "to": [2.65, 0, 0.92], "lens": 47, "fstop": 2.8 }, { "t": 1, "at": [2.65, -5.4, 1.04], "to": [2.65, 0, 0.94], "lens": 47, "fstop": 2.8 }],
+      "act": { "hoppy": [{ "t": 0, "up": -0.05, "brow": 0.9, "mouth": 2 }, { "t": 0.35, "up": 0.70, "look": [0, 0] }, { "t": 0.7, "look": [0.6, 0.1] }, { "t": 0.95, "look": [0, 0], "up": 0.66 }] } }
+  ]
+}

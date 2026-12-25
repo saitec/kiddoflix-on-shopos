@@ -31,11 +31,24 @@ node scripts/render.mjs title out.mp4 --q "title=The Lunchbox|Avalanche&cast=ele
 
 To preview live, serve this folder and open `stage.html?scene=handwash`.
 
+## Camera moves
+
+`scenes/flight.js` flies through a paper forest to the school while day turns to night. Copy it for openings, endings and "meanwhile" shots.
+
+```bash
+node scripts/render.mjs flight out.mp4
+```
+
+- Every sheet has a depth `z`. `depth(z, x, y, draw)` works out its size and place.
+- Export `fps = 24` when the camera moves. Keep the puppets on twos with `on2`.
+- Sheets close to the lens go soft. That sells the scale.
+- One move per shot. Settle before any words appear.
+
 ## Rules
 
 - **One word on screen at a time**, big, in the same place.
 - **Show the step in three ways:** the action, the icon, the word. A child who cannot read still follows.
-- **Everything moves on twos** (12 drawings a second). `stage.html` does this for you.
+- **Puppets move on twos** (12 drawings a second). `stage.html` does this for you unless the scene exports its own `fps`.
 - **Paper pops up, overshoots once and settles.** Use `pop()`. Nothing fades.
 - **The wall is cool.** The cast is warm.
 - **Props have one home.** Set the position once at the top of the file. The tap never changes.

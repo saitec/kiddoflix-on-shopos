@@ -6,8 +6,9 @@ const q = new URLSearchParams(location.search), s = await import(`./scenes/${(q.
 await document.fonts.load('800 40px "Baloo 2"');
 const k = +(q.get('scale') || 1); c.width = s.size[0] * k; c.height = s.size[1] * k;
 const x = c.getContext('2d'), p = new Paper(x);
-window.info = { dur: s.dur, cues: s.cues, size: s.size };
-window.seek = t => { x.setTransform(k, 0, 0, k, 0, 0); s.draw(p, Math.floor(t * 12 + 1e-6) / 12, q); }; // always on twos
+const fps = s.fps || 12;
+window.info = { dur: s.dur, cues: s.cues, size: s.size, fps };
+window.seek = t => { x.setTransform(k, 0, 0, k, 0, 0); s.draw(p, Math.floor(t * fps + 1e-6) / fps, q); }; // on twos, unless the scene moves the camera
 window.grab = t => { seek(t); return c.toDataURL('image/jpeg', .95).slice(23); };
 if (!q.has('still')) { const f = n => { seek(n / 1000 % s.dur); requestAnimationFrame(f); }; f(0); }
 window.ready = true;

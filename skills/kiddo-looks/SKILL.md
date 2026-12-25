@@ -23,11 +23,14 @@ The 3D look is home. A second look is a signal to the child that something chang
 | Slapstick, trailers, stickers | `cel` | Closest to the 3D, brown ink adds snap | kiddo-restyle |
 | Title card, lesson recap, song | paper | Clean shapes, room for one word | kiddo-paper-scene |
 
-More looks, with prompts for an image model, are in [references/looks.md](references/looks.md).
+That is the short list. All 32 styles from the source atlas are built and named in [references/looks.md](references/looks.md), with what each is best for and a prompt for an image model. Read it when the short list does not fit or someone names a style.
+
+Good second choices: `harbour` (dusk outdoors), `starlit` (magic, star of the week), `jewel` (treasure, celebrations), `miniature` (wide shots), `spiral` (legends), `collage` (quiz breaks).
 
 ## Rules for this show
 
 - **The cast is warm and so are the sets.** Orange covers about half to three quarters of the frame in four of the five episodes checked. Any new look must cool or quieten the wall, or the tiger, the giraffe and the monkey sink into it.
+- **Orange friends take the wall colour.** Looks that repaint the set also catch the bear and the monkey, and patches of the tiger and the giraffe in close-up. For those shots use `cel`, `gouache`, `riso`, `natural` or `nightglow`, or add `--wall 0.3`. Hoppy and the elephant are safe in every look.
 - **Identity beats style.** Hoppy keeps one ear up and one flopped. The elephant keeps blue glasses and a pink bow. The tiger keeps the blue cap. If a look loses one of these, change the look.
 - **Eyes stay readable.** Check at phone size. If you cannot tell where a character is looking, the look is too strong.
 - **No flicker.** Grain, paper and brush marks stay fixed to the page.
