@@ -1,0 +1,11 @@
+# 📓 Changelog
+
+## 25 December 2026
+
+- 🏷️ The project is now called Kiddo Flix on ShopOS, with a branch guide and this changelog.
+- 🧊 Added `kiddo-blender`: six posable 3D leads with fur, character sheets, storyboards, previews and depth, normal and ID guides.
+- 🎨 Added all 32 looks, with a before and after for each one.
+- 🎞️ Added the showreel, the wall of looks and the paper flight to the school.
+- ✂️ Paper scenes now render in several browsers at once.
+- 🪄 Added before and after footage from five episodes, and the continuity findings.
+- 🐣 First four skills: `kiddo-looks`, `kiddo-restyle`, `kiddo-paper-scene` and `kiddo-continuity`.

@@ -1,4 +1,4 @@
-# 🐰🎬 Kiddo Flix skills
+# 🐰🎬 Kiddo Flix on ShopOS
 
 ```text
   _  ___     _     _         _____ _ _
@@ -14,7 +14,7 @@
 
 ![One shot sweeping through five looks](demo/stills/hero.webp)
 
-Five Claude skills for *Wild Wild School*. Every one runs in code. They model your cast in Blender, plan shots, change the look of finished footage, draw new scenes and check episodes before upload. We built and tested them on five finished episodes:
+Everything made so far for *Wild Wild School*, in one place. It starts with five Claude skills, and every one runs in code. They model your cast in Blender, plan shots, change the look of finished footage, draw new scenes and check episodes before upload. We built and tested them on five finished episodes:
 
 - 🏃 Sports Day Mix-Up
 - 😴 Sleeping Principal
@@ -259,10 +259,29 @@ python3 skills/kiddo-continuity/scripts/qc.py episode.mov --out report
 5. 🚫 **No flicker.** Grain and brush marks stay fixed to the page.
 6. 🔢 **Count the cast.** The checker cannot spot a second tiger, so a person has to.
 
+## 🌿 Branches
+
+`main` always works. It is the branch to clone and present. New work happens on its own branch and joins `main` once it has been checked.
+
+```text
+  main     o-----o-----o-----o-----------o--->   skills, 3D cast, looks, footage
+                              \         /
+  games                        o---o---o         Hoppy's games, still being built
+```
+
+| Branch | What is on it | State |
+|---|---|---|
+| `main` | Five skills, the Blender cast, 32 looks and the before and after footage | ✅ Ready |
+| `games` | Browser games that star Hoppy | 🚧 Being built, not uploaded yet |
+
+How to add your own work: [CONTRIBUTING.md](CONTRIBUTING.md). What changed and when: [CHANGELOG.md](CHANGELOG.md).
+
 ## 📁 What is in the folder
 
 ```text
-kiddoflix-skills/
+kiddo-flix-on-shopos/
+|-- CONTRIBUTING.md          branches, checks and file sizes
+|-- CHANGELOG.md             what changed and when
 |-- skills/
 |   |-- kiddo-blender/       the 3D cast, sheets and previews
 |   |-- kiddo-looks/         pick a look
