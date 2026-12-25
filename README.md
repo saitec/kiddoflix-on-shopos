@@ -64,6 +64,17 @@ One text file holds the cameras and the acting. It makes the storyboard, the mov
 
 If you finish shots in a video model, export the **depth**, **normal** or **ID** guides. They tell the model where everyone stands. The character sheets tell it who they are.
 
+## 🎮 Play as Hoppy
+
+Two browser games star your own bunny. Nothing to install: **[open the games](https://saitec.github.io/kiddoflix-on-shopos/)**.
+
+[![Hoppy's Big Hop and Hoppy's Big Flight](demo/stills/games.jpg)](https://saitec.github.io/kiddoflix-on-shopos/)
+
+- 🏃 **[Hoppy's Big Hop](https://saitec.github.io/kiddoflix-on-shopos/hop/):** hop through all five episodes. Each one ends with a clip from the show.
+- 🦋 **[Hoppy's Big Flight](https://saitec.github.io/kiddoflix-on-shopos/flight/):** fly through a rain forest and turn gold into butterflies. The first load is about 28 MB.
+
+The code and controls are in [`games`](games/README.md).
+
 ## 🗺️ How they fit together
 
 ```text
@@ -264,17 +275,17 @@ python3 skills/kiddo-continuity/scripts/qc.py episode.mov --out report
 `main` always works. It is the branch to clone and present. New work happens on its own branch and joins `main` once it has been checked.
 
 ```text
-  main     o-----o-----o-----o-----------o--->   skills, 3D cast, looks, footage
+  main     o-----o-----o-----o-----------o--->   skills, games, 3D cast, looks
                               \         /
-  games                        o---o---o         Hoppy's games, still being built
+  games                        o-------o         Hoppy's two games
 ```
 
 | Branch | What is on it | State |
 |---|---|---|
-| `main` | Five skills, the Blender cast, 32 looks and the before and after footage | ✅ Ready |
-| `games` | Browser games that star Hoppy | 🚧 Being built, not uploaded yet |
+| `main` | Five skills, two games, the Blender cast, 32 looks and the before and after footage | ✅ Ready |
+| `games` | Where the two Hoppy games were built | ✅ Merged into `main` |
 | [`shot/show-and-tell-fireflies`](https://github.com/saitec/kiddoflix-on-shopos/tree/shot/show-and-tell-fireflies/cinematic/hoppy-fireflies) | A 15-second cinematic film of Hoppy, the chest and the fireflies, made in Blender | 🎬 Test film, kept on its own branch |
-| `gh-pages` | The [games website](https://saitec.github.io/kiddoflix-on-shopos/) | 🌐 Live, waiting for the games |
+| `gh-pages` | The [games website](https://saitec.github.io/kiddoflix-on-shopos/) | 🌐 Live |
 
 How to add your own work: [CONTRIBUTING.md](CONTRIBUTING.md). What changed and when: [CHANGELOG.md](CHANGELOG.md).
 
@@ -290,6 +301,7 @@ kiddoflix-on-shopos/
 |   |-- kiddo-restyle/       change a finished shot
 |   |-- kiddo-paper-scene/   draw a new clip
 |   `-- kiddo-continuity/    check an episode
+|-- games/                   Hoppy's two browser games
 `-- demo/
     |-- looks/               before and after for all 32 looks
     |-- before/              original shots

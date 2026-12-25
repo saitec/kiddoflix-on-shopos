@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- 🎮 Added two browser games, Hoppy's Big Hop and Hoppy's Big Flight, and a website to play them on.
 - 🏷️ The project is now called Kiddo Flix on ShopOS, with a branch guide and this changelog.
 - 🧊 Added `kiddo-blender`: six posable 3D leads with fur, character sheets, storyboards, previews and depth, normal and ID guides.
 - 🎨 Added all 32 looks, with a before and after for each one.
