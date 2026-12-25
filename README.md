@@ -279,7 +279,7 @@ How to add your own work: [CONTRIBUTING.md](CONTRIBUTING.md). What changed and w
 ## 📁 What is in the folder
 
 ```text
-kiddo-flix-on-shopos/
+kiddoflix-on-shopos/
 |-- CONTRIBUTING.md          branches, checks and file sizes
 |-- CHANGELOG.md             what changed and when
 |-- skills/
