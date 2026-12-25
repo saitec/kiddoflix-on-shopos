@@ -66,7 +66,7 @@ export class Self {
     this.felt = renderer.extensions.has('EXT_color_buffer_float') ? new THREE.WebGLRenderTarget(...FEEL, { type: THREE.FloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }) : null; this.read = new Float32Array(FEEL[0] * FEEL[1] * 4); this.perches = new Map(); this.perch = null; this.sit = 0; this.reading = false; this.wait = 0
     this.shades = { uHero: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0.1)) }, uHeroOn: { value: 0 }, uHeroSun: { value: this.here.texture } }      // three balls that stand for him where he shades others
 
-    const cast = CAST.hoppy; this.fig = figure(parts, own, { ...cast, fur: 0.023, many: low ? 12 : quality.detail < 0.9 ? 18 : 26, smooth: true }); PLACED.on = false; this.rabbit = new Rabbit(this.fig)
+    const cast = CAST.hoppy; this.fig = figure(parts, own, { ...cast, fur: 0.023, many: low ? 10 : quality.detail < 0.9 ? 18 : 26, smooth: true }); PLACED.on = false; this.rabbit = new Rabbit(this.fig)
     this.inner = new THREE.Scene(); this.holder = new THREE.Group(); this.body = new THREE.Group(); this.body.add(this.fig.root); this.fig.root.position.y = -0.52; this.gold = gold(own); this.body.add(this.gold); this.holder.add(this.body); this.inner.add(this.holder)
     this.eye = new THREE.PerspectiveCamera(45, 1, 0.3, 40); this.inner.add(this.eye)
     this.target = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(8, 8, THREE.UnsignedIntType) }); this.fine = quality.detail < 0.9 ? 1 : 1.5      // fine: how much larger than the picture he is painted
@@ -124,7 +124,7 @@ void main() {
     this.body.rotation.set(0, 0, 0); this.body.rotateZ(-this.turn * 0.16 * ahead + roll); this.body.rotateY(now.yaw - this.turn * 0.10 * ahead); this.body.rotateX(now.pitch)
     this.settleOn(dt, story, stage, want); const sits = this.sit > 0.5
     rabbit.step(dt * (want.shown ? 1 : 0.35 + 0.65 * story.rate), { mode: this.hurt > 0 ? 'hurt' : sits ? 'sip' : want.mode, pace: 0, v: want.v ?? 1.2 * Math.sin(t * 2.1), flutter: want.mode === 'hurt' || sits ? 0 : 1, arms: sits ? undefined : this.joy > 0 ? 1.1 : want.arms, wave: want.wave, nod: sits ? 0.16 : (want.nod ?? 0) - now.pitch * 0.62, turn: want.shown ? 0 : -this.turn * 0.12 - (this.joy > 0 ? 0.35 : 0), look: want.look ?? [clamp(this.turn * 0.12, -0.3, 0.3), 0.05], happy: this.joy > 0 })
-    const f = own.uFillRgb.value, stand = toward(3, dt), lamp = want.shown ? 1 : 0.36 - 0.16 * this.sit; f.x = lerp(f.x, 0.62 * lamp, stand); f.y = lerp(f.y, 0.57 * lamp, stand); f.z = lerp(f.z, 0.50 * lamp, stand)      // where he greets us there is a lamp beside the camera
+    const f = own.uFillRgb.value, stand = toward(3, dt), lamp = want.shown ? 1 : 0.36 - 0.04 * this.sit; f.x = lerp(f.x, 0.62 * lamp, stand); f.y = lerp(f.y, 0.57 * lamp, stand); f.z = lerp(f.z, 0.50 * lamp, stand)      // where he greets us there is a lamp beside the camera
     const wings = want.mode === 'glide' && !sits ? 1.22 : 1, { earUp, earDown } = this.fig.joints; for (const j of [earUp, earDown]) j.scale.setScalar(lerp(j.scale.x, wings, toward(6, dt)))      // in the air they are wings
     const k = Math.min(1, story.load / GOLD.full); this.gold.uniforms.uLoad.value = want.shown ? 0 : story.load; this.gold.uniforms.uFull.value = k >= 1 ? 1 : 0; this.gold.uniforms.uRush.value = story.mode === 'zip' ? 1 : 0
     this.mouth.copy(this.body.position).multiplyScalar(-3 / this.body.position.z)
@@ -186,19 +186,19 @@ void main() {
 function choosePerch(read, eye, turn, mouth, { fov, aspect }) {
   const ahead = V(0, 0, -1).applyQuaternion(turn), tall = Math.tan((fov * Math.PI) / 360)
   // how much of a body this large, standing there, one would see
-  const seen = (foot, up, n, size) => { let s = 0; for (const [y, x] of [[0.2, 0], [0.4, 0.15], [0.4, -0.15], [0.65, 0], [0.65, 0.2], [0.65, -0.2], [0.8, 0], [0.8, 0.2], [0.8, -0.2], [0.95, 0], [0.95, 0.2], [0.95, -0.2], [1.4, 0]]) { const q = foot.clone().addScaledVector(up, y * size).addScaledVector(right, x * size).addScaledVector(n, 0.17 * size), z = q.dot(ahead), i = Math.floor((q.dot(right) / (z * tall * aspect) * 0.5 + 0.5) * w), j = Math.floor((q.dot(above) / (z * tall) * 0.5 + 0.5) * h); if (i < 0 || j < 0 || i >= w || j >= h) continue; if (at(i, j).dot(ahead) > z - 0.12) s++ } return s / 13 }
+  const seen = (foot, up, n, size) => { let s = 0; for (const [y, x] of [[0.2, 0], [0.4, 0.15], [0.4, -0.15], [0.65, 0], [0.65, 0.2], [0.65, -0.2], [0.8, 0], [0.8, 0.2], [0.8, -0.2], [0.95, 0], [0.95, 0.2], [0.95, -0.2], [1.2, -0.1], [1.42, -0.1], [1.5, 0]]) { const q = foot.clone().addScaledVector(up, y * size).addScaledVector(right, x * size).addScaledVector(n, 0.17 * size), z = q.dot(ahead), i = Math.floor((q.dot(right) / (z * tall * aspect) * 0.5 + 0.5) * w), j = Math.floor((q.dot(above) / (z * tall) * 0.5 + 0.5) * h); if (i < 0 || j < 0 || i >= w || j >= h) continue; const face = y > 0.6 && y < 1; if ((face ? [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] : [[0, 0]]).every(([u, v]) => at(Math.min(w - 1, Math.max(0, i + u)), Math.min(h - 1, Math.max(0, j + v))).dot(ahead) > z - 0.12)) s += face ? 2 : 1 } return s / 24 }
   const [w, h] = FEEL, right = V(1, 0, 0).applyQuaternion(turn), above = V(0, 1, 0).applyQuaternion(turn), level = Math.max(0, above.y), up = above.clone().multiplyScalar(1 - level).addScaledVector(UP, level).normalize(), at = (i, j) => { const k = (j * w + i) * 4; return V(read[k], read[k + 1], read[k + 2]) }; let best = null, most = -2.6
   for (let j = 2; j < h - 6; j++) for (let i = 2; i < w - 2; i++) {
     const p = at(i, j), far = p.length(), x = ((i + 0.5) / w) * 2 - 1, y = ((j + 0.5) / h) * 2 - 1; if (far < 2.4 || far > 15 || x > 0.35 || x < -0.85 || y > 0.35 || p.clone().add(eye).distanceTo(mouth) > 13) continue
     const a = at(i + 1, j).sub(at(i - 1, j)), b = at(i, j + 1).sub(at(i, j - 1)), wide = far * 0.16; if (a.length() > wide * 1.6 || b.length() > wide * 1.6) continue
     if ([[2, 0], [-2, 0], [0, 2], [0, -2]].some(([u, v]) => at(i + u, j + v).distanceTo(p) > wide * 2.2)) continue      // the edge of something, or a thread
-    const n = a.cross(b).normalize(); if (n.dot(p) > 0) n.negate()
+    const n = a.cross(b).normalize(); if (n.dot(p) > 0) n.negate(); if (n.dot(up) < 0.38) continue      // too steep to sit on: at such a flower he stays in the air
     const good = 1.3 * n.dot(up) - 0.9 * Math.abs(x + 0.36) - 0.8 * Math.abs(y + 0.22) - 0.06 * Math.abs(far - 4.4); if (good < most) continue
     const stand = up.clone().addScaledVector(n, 0.45).normalize(), size = clamp(far / 4.1, 0.95, 2.6), all = good - 5 * (1 - seen(p, stand, n, size)); if (all > most) { most = all; best = { p, n, stand, size } }
   }
   if (!best) return null
-  const { p, n, stand, size } = best, flat = (v) => v.addScaledVector(stand, -v.dot(stand)).normalize(), place = p.clone().add(eye), face = flat(mouth.clone().sub(place)).multiplyScalar(0.75).addScaledVector(flat(p.clone().negate()), 0.9)      // half to the nectar, half to us
-  if (flat(face.clone()).dot(flat(p.clone().negate())) < 0.45) face.copy(flat(right.clone()).multiplyScalar(0.8)).addScaledVector(flat(p.clone().negate()), 0.6)
+  const { p, n, stand, size } = best, flat = (v) => v.addScaledVector(stand, -v.dot(stand)).normalize(), place = p.clone().add(eye), face = flat(mouth.clone().sub(place)).multiplyScalar(0.7).addScaledVector(flat(p.clone().negate()), 1.2)      // a little to the nectar, mostly to us
+  if (flat(face.clone()).dot(flat(p.clone().negate())) < 0.7) face.copy(flat(right.clone()).multiplyScalar(0.6)).addScaledVector(flat(p.clone().negate()), 0.9)
   return { at: place, n, up: stand, face: flat(face), size }
 }
 /** The petal has moved a little: the middle of what lies under him now, as long as it is still the petal. */

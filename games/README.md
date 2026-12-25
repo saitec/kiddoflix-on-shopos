@@ -15,7 +15,26 @@ Serve this folder with any static server and open `/hop/` or `/flight/`. The bro
 python3 -m http.server 8000 --directory games
 ```
 
-Add `?quality=low`, `middle` or `high` to fix the quality. Otherwise it adjusts to the device.
+Add `?quality=low`, `middle`, `high` or `ultra` to fix the quality. Otherwise the game picks one from the graphics chip and keeps adjusting the sharpness while you play.
+
+### 🎛️ The graphics bench
+
+Press **G** while playing, or add `?debug` to the address. The panel shows the frame time and lets you:
+
+- switch every effect on and off: motion blur, depth of field, film grain, colour fringe, bloom, lens flare, sharpening, sunbeams, mist, occlusion and TAA;
+- look at each buffer: lit scene, depth, normals, occlusion, velocity, focus, bloom and more;
+- change the quality tier.
+
+Camera shake and wild moves are switched off with **Calm camera** in the game's own menu.
+
+Settings in *Hoppy's Big Flight*:
+
+| Tier | Picked for | Most pixels | Sun map | Blur samples | Fur layers |
+|---|---|---|---|---|---|
+| low | phones, software graphics | 0.95 million | 2048 | 16 | 10 |
+| middle | built-in Intel graphics | 2.1 million | 4096 | 32 | 18 |
+| high | most computers | 3.3 million | 4096 | 48 | 26 |
+| ultra | large desktop chips | 8.3 million | 4096 | 64 | 26 |
 
 ## Controls
 
