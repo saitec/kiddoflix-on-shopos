@@ -1,0 +1,76 @@
+/* Kiddo Flix: round heavy letters, the show's own colours, and everything big enough for a small finger. */
+@font-face { font-family: "Baloo 2"; font-weight: 600; font-display: swap; src: url(fonts/baloo-2-latin-600-normal.woff2) format("woff2") }
+@font-face { font-family: "Baloo 2"; font-weight: 800; font-display: swap; src: url(fonts/baloo-2-latin-800-normal.woff2) format("woff2") }
+:root { --blue: #1668F5; --amber: #FFBC22; --red: #FF4766; --teal: #0AB8B4; --purple: #7948D6; --green: #76C93B; --pink: #F7387C; --ink: #14235A; --paper: #FFFDF8; --edge: max(20px, env(safe-area-inset-left)); color-scheme: light }
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--ink); color: var(--ink); font: 600 18px/1.35 "Baloo 2", "Arial Rounded MT Bold", system-ui, sans-serif; -webkit-tap-highlight-color: transparent }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px #fff }
+#frame { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+#view { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; outline: 0 }
+
+/* ---- while he runs */
+#hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s }
+[data-phase=playing] #hud, [data-phase=paused] #hud { opacity: 1 }
+#hud:not([data-phase=playing] *) button { visibility: hidden }
+#score { position: absolute; top: max(16px, env(safe-area-inset-top)); left: var(--edge); display: flex; align-items: center; gap: 18px; filter: drop-shadow(0 2px 3px rgb(20 20 50 / .45)) }
+#score span { display: flex; align-items: center; gap: 4px }
+#score svg { width: 34px; height: 34px; stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; paint-order: stroke; overflow: visible; transition: opacity .2s }
+#hearts svg { fill: var(--red) } #stars svg { fill: var(--amber) } #mangoes svg { fill: #FF8A2B }
+#score .gone { fill: #14235A; opacity: .5 }
+#stars b { min-width: 2ch; margin-left: 4px; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; -webkit-text-stroke: 6px var(--ink); paint-order: stroke }
+#way { position: absolute; top: calc(max(16px, env(safe-area-inset-top)) + 12px); left: 50%; width: min(26vw, 320px); height: 12px; margin-left: calc(min(26vw, 320px) / -2); border: 3px solid #fff; border-radius: 9px; background: rgb(20 35 90 / .55); box-shadow: 0 2px 5px rgb(20 20 50 / .35) }
+#done { position: absolute; inset: 0; border-radius: 6px; background: var(--green); transform-origin: 0 50%; transform: scaleX(0) }
+#gate { position: absolute; top: -5px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: #fff }
+#here { position: absolute; top: 50%; width: 24px; height: 24px; margin: -12px; border: 4px solid #fff; border-radius: 50%; background: var(--red) }
+#tools { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); display: flex; gap: 10px }
+.tool { width: 52px; height: 52px; padding: 11px; border-radius: 50%; background: var(--paper); box-shadow: 0 3px 8px rgb(20 20 50 / .3); pointer-events: auto }
+.tool svg { display: block; width: 100%; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round } .tool .solid { fill: var(--ink); stroke-width: 2 }
+.tool .off, .tool[aria-pressed=false] .on { display: none } .tool[aria-pressed=false] .off { display: inline }
+.tool:hover, .plain:hover { background: #FFF1CC }
+#line { position: absolute; left: 50%; bottom: max(9vh, 28px); width: max-content; max-width: calc(100vw - 40px); padding: 8px 24px; border-radius: 28px; background: var(--paper); font-size: 23px; text-align: center; text-wrap: balance; opacity: 0; transform: translate(-50%, 12px); transition: opacity .25s, transform .25s; box-shadow: 0 4px 14px rgb(20 20 50 / .3) }
+#line.on { opacity: 1; transform: translate(-50%, 0) }
+
+/* ---- the start */
+#cover { position: fixed; inset: 0; pointer-events: none } #cover section { pointer-events: none } #cover button, #cover video { pointer-events: auto }
+.start { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 24px var(--edge) 210px max(6vw, var(--edge)) }
+.brand { font-weight: 800; font-size: clamp(26px, 3vw, 40px); line-height: 1; letter-spacing: .01em; -webkit-text-stroke: .2em #fff; paint-order: stroke; filter: drop-shadow(0 2px 3px rgb(20 20 50 / .3)) }
+.brand i { font-style: normal; color: var(--blue) } .brand i:nth-child(2), .brand i:nth-child(7) { color: var(--red) } .brand i:nth-child(3), .brand i:nth-child(8) { color: #F0A000 } .brand i:nth-child(4), .brand i:nth-child(9) { color: var(--teal) } .brand i:nth-child(5) { color: var(--purple) } .brand i:nth-child(6) { color: var(--pink) }
+h1 { max-width: 4.7em; margin: .1em 0 .28em; font-weight: 800; font-size: clamp(52px, min(9.4vw, 17vh), 150px); line-height: .84; letter-spacing: -.015em; color: #fff; -webkit-text-stroke: .15em var(--ink); paint-order: stroke; text-wrap: balance; filter: drop-shadow(0 .05em 0 var(--blue)) drop-shadow(0 .06em .06em rgb(10 15 50 / .35)) }
+.go { min-height: 64px; padding: 8px 38px 6px; border-radius: 34px; background: var(--amber); font-weight: 800; font-size: 28px; line-height: 1.1; box-shadow: 0 6px 0 #C97F00, 0 10px 18px rgb(20 20 50 / .3); transition: transform .08s, box-shadow .08s }
+.go:hover { background: #FFCB4D } .go:active { transform: translateY(5px); box-shadow: 0 1px 0 #C97F00, 0 3px 8px rgb(20 20 50 / .3) }
+#episodes { position: absolute; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 236px)); justify-content: center; gap: 14px; padding: 0 var(--edge); list-style: none }
+.card { position: relative; display: block; width: 100%; height: 100%; padding: 5px; border-radius: 20px; background: var(--paper); text-align: left; box-shadow: 0 5px 0 var(--hue), 0 9px 18px rgb(20 20 50 / .3); transition: transform .15s } .card:hover { transform: translateY(-5px) } .card:active { transform: translateY(2px) }
+.card img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 15px }
+.name { display: flex; gap: 8px; align-items: center; min-height: 48px; padding: 3px 8px 0; font-size: 17px; line-height: 1.08 } .name b { font-weight: 800; font-size: 27px; color: var(--ink) }
+.score { position: absolute; top: 11px; right: 11px; display: flex; align-items: center; gap: 4px; padding: 1px 10px 0 6px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 15px } .score svg { width: 16px; fill: var(--amber) }
+.choices { position: absolute; top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); display: flex; gap: 10px }
+.choice { min-height: 44px; padding: 4px 18px 2px; border-radius: 22px; background: var(--paper); box-shadow: 0 3px 8px rgb(20 20 50 / .25) } .choice::before { content: ""; display: inline-block; width: 14px; height: 14px; margin: 0 9px -1px 0; border: 3px solid var(--ink); border-radius: 50% } .choice[aria-pressed=true]::before { background: var(--green) } .choice:hover { background: #FFF1CC }
+progress { appearance: none; width: min(300px, 70vw); height: 18px; border: 4px solid #fff; border-radius: 12px; overflow: hidden; background: rgb(255 255 255 / .25) } progress::-webkit-progress-bar { background: none } progress::-webkit-progress-value { background: var(--amber); border-radius: 8px; transition: width .3s } progress::-moz-progress-bar { background: var(--amber) }
+[data-phase=loading] #play, [data-phase=loading] #episodes, [data-phase=loading] .choices, [data-phase=menu] progress { display: none }
+[data-phase=loading] #cover { background: var(--ink) } #cover { transition: background .5s }
+
+/* ---- a break, and the end of an episode */
+[data-phase=paused] #cover, [data-phase=trouble] #cover { background: rgb(20 35 90 / .45) }
+.sheet { position: absolute; left: 50%; top: 50%; width: min(460px, 100vw - 32px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: auto; padding: 30px 30px 24px; border-radius: 36px; background: var(--paper); text-align: center; transform: translate(-50%, -50%); box-shadow: 0 8px 0 var(--blue), 0 20px 50px rgb(10 15 50 / .45) }
+#cover .sheet { pointer-events: auto } h2 { font-weight: 800; font-size: 44px; line-height: 1; margin-bottom: 18px; text-wrap: balance } .sheet .go { margin-bottom: 12px } #remedy { margin-bottom: 20px }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; margin-top: 10px } .plain { min-height: 44px; padding: 6px 16px 4px; border-radius: 22px; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px }
+.wide { display: grid; grid-template-columns: 1.35fr 1fr; gap: 30px; align-items: center; width: min(980px, 100vw - 48px); padding: 20px 34px 20px 20px; text-align: left; left: 50%; top: auto; bottom: 28px; transform: translateX(-50%) }
+.wide .row { justify-content: flex-start; margin-left: -16px } .wide h2 { font-size: clamp(34px, 4vw, 48px); margin-bottom: 6px }
+.screen { position: relative; border-radius: 22px; overflow: hidden; background: var(--ink); aspect-ratio: 16/9 } #clip { display: block; width: 100%; height: 100%; object-fit: cover }
+#replay { position: absolute; left: 14px; bottom: 14px; min-height: 44px; padding: 6px 20px 4px; border-radius: 24px; background: var(--paper) } .tally { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 12px 0 18px; font-size: 20px } .tally span { display: flex; align-items: center; gap: 6px } .tally b { font-weight: 800; font-size: 32px; line-height: 1 } .tally svg { width: 30px } #sum svg { fill: var(--amber) } #fruit svg { fill: #FF8A2B } #record { padding: 1px 12px 0; border-radius: 14px; background: var(--green); font-size: 16px }
+
+/* ---- narrow, and low */
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  .start { justify-content: flex-start; align-items: center; padding: max(64px, 9vh) 16px 0; text-align: center } h1 { font-size: clamp(50px, 14.5vw, 104px) }
+  #play { position: absolute; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 186px) }
+  #episodes { grid-template-columns: repeat(5, 188px); justify-content: start; gap: 12px; padding: 8px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; pointer-events: auto; scrollbar-width: none } #episodes li { scroll-snap-align: start }
+  #way { top: calc(max(16px, env(safe-area-inset-top)) + 58px); left: var(--edge); right: var(--edge); width: auto; margin: 0 }
+  .wide { grid-template-columns: 1fr; gap: 14px; width: min(520px, 100vw - 24px); padding: 12px 12px 18px; text-align: center; bottom: 16px } .wide .row, .tally { justify-content: center; margin-left: 0 }
+  .choices { left: 50%; right: auto; transform: translateX(-50%); width: max-content; top: max(12px, env(safe-area-inset-top)) }
+}
+@media (max-width: 480px) { #score { gap: 10px } #score svg { width: 27px; height: 27px } #stars b { font-size: 28px } .tool { width: 46px; height: 46px; padding: 9px } #tools { gap: 6px } #line { font-size: 20px } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .start { justify-content: flex-start; align-items: flex-start; text-align: left; padding: 16px var(--edge) 0 } h1 { font-size: clamp(38px, 15vh, 66px) } .brand { font-size: 22px } #play { position: static; min-height: 50px; font-size: 23px } #episodes { display: grid; grid-template-columns: repeat(5, minmax(128px, 1fr)); padding: 6px var(--edge); gap: 10px } .name { font-size: 13px; min-height: 34px } .name b { font-size: 19px } .card img { aspect-ratio: 5/2 } .choices { left: auto; right: 16px; transform: none } #way { top: 28px; left: 60%; right: auto; width: 24vw; margin-left: -12vw } .wide { grid-template-columns: 1.2fr 1fr; bottom: 12px; text-align: left; width: min(720px, 100vw - 24px) } .wide .go { min-height: 50px; font-size: 22px } }
+@media (max-height: 520px) and (max-width: 720px) and (min-aspect-ratio: 1/1) { #way { top: calc(max(16px, env(safe-area-inset-top)) + 58px); left: var(--edge); right: var(--edge); width: auto; margin: 0 } }
+@media (prefers-reduced-motion: reduce) { .card, .go, #line, #hud { transition: none } }

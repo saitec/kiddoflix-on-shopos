@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-phase="loading">
+<head>
+<meta charset="utf-8">
+<title>Hoppy's Big Flight</title>
+<meta name="description" content="A Kiddo Flix game. Hoppy the rabbit flies with his ears through a rain forest. Follow the gold from flower to flower, turn it into butterflies, and send a hundred of them to the valley.">
+<meta name="claude:search" content="Hoppy's Big Flight is a Kiddo Flix browser game in 3D. Fly with Hoppy, the white rabbit with the red bow tie, who uses his ears as wings, through a rain forest just after the rain. Follow golden pollen from flower to flower, hold to drink, and every grain becomes a butterfly. Send a hundred of them to the valley, catch the hummingbird that takes your gold, and find ten encounters, from a mirror in a water drop to a mantis that looks like an orchid.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14235A">
+<meta name="flight:files" content="json 25721935 air.bin colour.bin coral_petals.jpg drop_leaf.jpg fuchsia.bin great_drop.bin leaf_bromeliad.jpg leaf_fern.jpg leaf_glossy.jpg leaf_paddle.jpg leaf_split.jpg leaf_sprig.jpg leaf_undergrowth.jpg models.json morpho.bin morpho_relief.jpg morpho_wing.jpg other_bird.bin hoppy.bin passionflower.bin pink_flower.bin pink_flower_bell.jpg pink_flower_petal.jpg places.json plants.bin plants.json red_bloom.bin red_petals.jpg second_flower.bin set.bin set.json set_deep.bin set_seen.bin valley.jpg ways.json web.bin">
+<script>
+  const root = document.documentElement; root.lang = 'en'; root.dataset.phase = 'loading'      // some hosts put their own html tag round the page
+  // what main.js cannot say when it did not arrive, or when this browser cannot read it
+  addEventListener('error', (e) => {
+    const lost = e.target.localName === 'script'; if (root.dataset.alive || !(lost || e.message)) return
+    root.dataset.phase = 'trouble'; for (const s of document.querySelectorAll('#cover section')) s.hidden = s.dataset.for !== 'trouble'
+    document.getElementById('trouble').textContent = lost ? 'Part of the forest did not arrive' : 'This browser cannot draw the forest'
+    document.getElementById('remedy').textContent = lost ? 'The connection was interrupted while the game was loading.' : 'The game needs a current version of Chrome, Safari, Firefox or Edge.'
+    const again = document.querySelector('[data-does=reload]'); again.onclick = () => location.reload(); again.focus()
+  }, true)
+</script>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./engine/three.js" } }</script>
+<link rel="modulepreload" href="engine/three.js">
+<link rel="modulepreload" href="engine/exact.js">
+<link rel="modulepreload" href="engine/light.js">
+<link rel="modulepreload" href="engine/maths.js">
+<link rel="modulepreload" href="engine/figures.js">
+<link rel="modulepreload" href="engine/pose.js">
+<link rel="modulepreload" href="engine/probe.js">
+<link rel="modulepreload" href="engine/sunmap.js">
+<link rel="modulepreload" href="engine/surfaces.js">
+<link rel="modulepreload" href="src/air.js">
+<link rel="modulepreload" href="src/around.js">
+<link rel="modulepreload" href="src/beads.js">
+<link rel="modulepreload" href="src/bird.js">
+<link rel="modulepreload" href="src/butterflies.js">
+<link rel="modulepreload" href="src/drops.js">
+<link rel="modulepreload" href="src/dust.js">
+<link rel="modulepreload" href="src/ears.js">
+<link rel="modulepreload" href="src/encounters.js">
+<link rel="modulepreload" href="src/falls.js">
+<link rel="modulepreload" href="src/finer.js">
+<link rel="modulepreload" href="src/flight.js">
+<link rel="modulepreload" href="src/floor.js">
+<link rel="modulepreload" href="src/flowers.js">
+<link rel="modulepreload" href="src/forest.js">
+<link rel="modulepreload" href="src/glsl.js">
+<link rel="modulepreload" href="src/gold.js">
+<link rel="modulepreload" href="src/hud.js">
+<link rel="modulepreload" href="src/input.js">
+<link rel="modulepreload" href="src/lens.js">
+<link rel="modulepreload" href="src/load.js">
+<link rel="modulepreload" href="src/main.js">
+<link rel="modulepreload" href="src/mantis.js">
+<link rel="modulepreload" href="src/maths.js">
+<link rel="modulepreload" href="src/meadow.js">
+<link rel="modulepreload" href="src/menu.js">
+<link rel="modulepreload" href="src/models.js">
+<link rel="modulepreload" href="src/morpho.js">
+<link rel="modulepreload" href="src/pace.js">
+<link rel="modulepreload" href="src/petals.js">
+<link rel="modulepreload" href="src/plants.js">
+<link rel="modulepreload" href="src/hoppy.js">
+<link rel="modulepreload" href="src/wings.js">
+<link rel="modulepreload" href="src/set.js">
+<link rel="modulepreload" href="src/silk.js">
+<link rel="modulepreload" href="src/skin.js">
+<link rel="modulepreload" href="src/sound.js">
+<link rel="modulepreload" href="src/stage.js">
+<link rel="modulepreload" href="src/store.js">
+<link rel="modulepreload" href="src/story.js">
+<link rel="modulepreload" href="src/sunmap.js">
+<link rel="modulepreload" href="src/targets.js">
+<link rel="modulepreload" href="src/trail.js">
+<link rel="modulepreload" href="src/valley.js">
+<link rel="modulepreload" href="src/water.js">
+<link rel="modulepreload" href="src/words.js">
+</head>
+<body>
+<div id="frame"><canvas id="view" tabindex="-1" role="img" aria-label="Hoppy the rabbit flying through the rain forest with his ears"></canvas></div>
+
+<div id="hud">
+  <svg id="ring" width="2" height="2" overflow="visible" aria-hidden="true"><circle class="shade" r="9"/><circle class="track" r="9"/><circle class="tank" r="9" transform="rotate(-90)"/><circle class="under" r="17" transform="rotate(-90)"/><circle class="pits" r="17" transform="rotate(-90)"/><circle class="beads" r="17" transform="rotate(-90)"/></svg>
+  <span id="gain" aria-hidden="true"></span>
+  <div id="tally">
+    <p id="count"><b></b> <span></span></p>
+    <div id="way" aria-hidden="true"></div>
+    <p id="far"></p>
+    <p id="found" role="status"></p>
+  </div>
+  <p id="line" role="status"></p>
+  <div id="tools">
+    <button type="button" class="tool" data-does="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="solid" d="M4 9h4l5-4.500v15L8 15H4z"/><path class="on" d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="M17 9.500l5 5m0-5l-5 5"/></svg></button>
+    <button type="button" class="tool" data-does="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5v14M15.500 5v14"/></svg></button>
+  </div>
+</div>
+
+<main id="cover">
+  <section data-for="loading menu" class="start">
+    <p class="brand" aria-label="Kiddo Flix"><span aria-hidden="true"><i>K</i><i>i</i><i>d</i><i>d</i><i>o</i> <i>F</i><i>l</i><i>i</i><i>x</i></span></p>
+    <h1>Hoppy’s Big Flight</h1>
+    <p class="lead">Follow the gold with Hoppy. Every grain he brings to a flower becomes a butterfly. Send a hundred of them to the valley.</p>
+    <p class="lead" id="best"></p>
+    <button type="button" class="go" data-does="play" aria-live="polite" disabled>Loading</button>
+    <progress max="1" value="0" aria-label="Loading the forest"></progress>
+    <p class="how"></p>
+  </section>
+  <section data-for="paused" class="sheet" aria-labelledby="rest" hidden>
+    <h2 id="rest">Paused</h2>
+    <p class="lead" id="now"></p>
+    <p class="how"></p>
+    <div class="row"><button type="button" class="go" data-does="resume">Keep flying</button><button type="button" class="quiet" data-does="again">Start over</button></div>
+  </section>
+  <section data-for="results" class="sheet wide" aria-labelledby="title" hidden>
+    <h2 id="title"></h2>
+    <p class="lead" id="text"></p>
+    <p class="lead" id="tip"></p>
+    <div class="show"><button type="button" class="go" data-does="again">Fly again</button><div class="screen"><video id="clip" playsinline preload="none" poster="clips/show-and-tell.jpg" src="clips/show-and-tell.mp4" aria-label="Hoppy in the show"></video><button type="button" id="replay" data-does="watch">Watch Hoppy</button></div></div>
+    <p id="from"></p>
+    <ul id="moments"></ul>
+  </section>
+  <section data-for="trouble" class="sheet" aria-labelledby="trouble" hidden>
+    <h2 id="trouble"></h2>
+    <p class="lead" id="remedy"></p>
+    <button type="button" class="go" data-does="reload">Load again</button>
+  </section>
+  <div id="choices"><button type="button" class="choice" data-does="sound" aria-pressed="true">Sound</button><button type="button" class="choice" data-does="calm" aria-pressed="false">Calm camera</button></div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
