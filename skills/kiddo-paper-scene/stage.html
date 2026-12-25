@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Kiddo paper stage</title>
+<style>@font-face{font-family:"Baloo 2";src:url(fonts/baloo-2-latin-800-normal.woff2);font-weight:800}body{margin:0;background:#2b2230}canvas{display:block;width:100vw}</style>
+<canvas id="c"></canvas><script type="module">
+import { Paper } from './lib/paper.js';
+const q = new URLSearchParams(location.search), s = await import(`./scenes/${(q.get('scene') || 'handwash').replace(/[^\w-]/g, '')}.js`);
+await document.fonts.load('800 40px "Baloo 2"');
+const k = +(q.get('scale') || 1); c.width = s.size[0] * k; c.height = s.size[1] * k;
+const x = c.getContext('2d'), p = new Paper(x);
+window.info = { dur: s.dur, cues: s.cues, size: s.size };
+window.seek = t => { x.setTransform(k, 0, 0, k, 0, 0); s.draw(p, Math.floor(t * 12 + 1e-6) / 12, q); }; // always on twos
+window.grab = t => { seek(t); return c.toDataURL('image/jpeg', .95).slice(23); };
+if (!q.has('still')) { const f = n => { seek(n / 1000 % s.dur); requestAnimationFrame(f); }; f(0); }
+window.ready = true;
+</script>
