@@ -273,6 +273,8 @@ python3 skills/kiddo-continuity/scripts/qc.py episode.mov --out report
 |---|---|---|
 | `main` | Five skills, the Blender cast, 32 looks and the before and after footage | ✅ Ready |
 | `games` | Browser games that star Hoppy | 🚧 Being built, not uploaded yet |
+| [`shot/show-and-tell-fireflies`](https://github.com/saitec/kiddoflix-on-shopos/tree/shot/show-and-tell-fireflies/cinematic/hoppy-fireflies) | A 15-second cinematic film of Hoppy, the chest and the fireflies, made in Blender | 🎬 Test film, kept on its own branch |
+| `gh-pages` | The [games website](https://saitec.github.io/kiddoflix-on-shopos/) | 🌐 Live, waiting for the games |
 
 How to add your own work: [CONTRIBUTING.md](CONTRIBUTING.md). What changed and when: [CHANGELOG.md](CHANGELOG.md).
 
