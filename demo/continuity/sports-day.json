@@ -1,0 +1,19 @@
+{
+ "name": "sports-day",
+ "seconds": 120.17,
+ "shots": 28,
+ "avg_shot": 4.29,
+ "longest_shot": 10.17,
+ "clip_length": 30,
+ "joins": [
+  30.04,
+  60.08,
+  90.12
+ ],
+ "lufs": -21.9,
+ "range_lu": 6.2,
+ "true_peak_db": -2.5,
+ "orange_share": 0.224,
+ "max_flashes_per_s": 4,
+ "flash_at": 81.8
+}

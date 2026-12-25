@@ -1,0 +1,19 @@
+{
+ "name": "sleeping-principal",
+ "seconds": 120.08,
+ "shots": 29,
+ "avg_shot": 4.14,
+ "longest_shot": 7.5,
+ "clip_length": 30,
+ "joins": [
+  30.04,
+  60.08,
+  90.04
+ ],
+ "lufs": -19.3,
+ "range_lu": 7.5,
+ "true_peak_db": -2.0,
+ "orange_share": 0.714,
+ "max_flashes_per_s": 3,
+ "flash_at": 87.0
+}

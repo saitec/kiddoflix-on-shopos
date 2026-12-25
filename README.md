@@ -11,6 +11,21 @@ Four Claude skills for *Wild Wild School*. Each one runs in code. They were buil
 
 The 3D episodes stay the main show. These skills cover what is around and inside them.
 
+## Before and after
+
+Your shot is on the left. The same shot after the code runs is on the right. No image or video model was used.
+
+**Riso.** Sports Day Mix-Up, 1:14
+![](demo/stills/riso-sports-day.jpg)
+**Gouache.** The Lunchbox Avalanche, 1:42
+![](demo/stills/gouache-lunchbox.jpg)
+**Chalk.** Bubble Trouble, 1:34
+![](demo/stills/chalk-bubble-trouble.jpg)
+**Night glow.** Hoppy's Big Show and Tell, 1:30
+![](demo/stills/nightglow-show-and-tell.jpg)
+**Cel.** Sleeping Principal, 1:27
+![](demo/stills/cel-sleeping-principal.jpg)
+
 ## Drawn from nothing
 
 All six characters are paper puppets in [`cast.js`](skills/kiddo-paper-scene/lib/cast.js). They cannot drift between shots, because each one is a function.
@@ -19,7 +34,11 @@ All six characters are paper puppets in [`cast.js`](skills/kiddo-paper-scene/lib
 ![](demo/stills/handwash-recap.jpg)
 ![](demo/stills/title.jpg)
 
-The clips are in [`demo/after`](demo/after).
+The clips are in [`demo/after`](demo/after). The original shots are in [`demo/before`](demo/before).
+
+## What the checker found
+
+Every episode cuts at 30, 60 and 90 seconds, which points to four 30-second clips joined together. The set or a prop changes at several of those joins. See [the findings](demo/continuity/FINDINGS.md).
 
 ## Install
 
@@ -41,4 +60,4 @@ You also need `ffmpeg`. Then ask Claude, for example: "Make a title card for The
 
 The idea of a look atlas, and the list of looks we started from, come from [Frame Atlas](https://github.com/lhlGitHub/frame-atlas) by Hailey ([@HaileyAILabs](https://x.com/HaileyAILabs)). That repo has no licence, so nothing is copied from it: no images and no prompts. The recipes, prompts and code here are new. The font is Baloo 2 (SIL Open Font License).
 
-The clips and stills in `demo` are drawn in code. No episode footage is included. The characters belong to Kiddo Flix.
+The episode footage in `demo` and the characters belong to Kiddo Flix.

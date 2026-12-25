@@ -1,0 +1,19 @@
+{
+ "name": "bubble-trouble",
+ "seconds": 120.17,
+ "shots": 31,
+ "avg_shot": 3.88,
+ "longest_shot": 6.42,
+ "clip_length": 30,
+ "joins": [
+  30.04,
+  60.08,
+  90.12
+ ],
+ "lufs": -21.0,
+ "range_lu": 5.3,
+ "true_peak_db": -2.3,
+ "orange_share": 0.481,
+ "max_flashes_per_s": 4,
+ "flash_at": 51.3
+}
