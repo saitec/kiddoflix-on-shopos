@@ -42,7 +42,7 @@ export class Set3D {
   }
   bush(spots, flowers, s, z, r, big = 1) { const { lot } = this, n = Math.round((150 * r * r * this.quality.leaves + 30) / (big * big)), g = lot() < 0.5 ? [0.26, 0.50, 0.18] : [0.36, 0.60, 0.22], root = this.one(s, 0, z); for (let k = 0; k < n; k++) { const y = 1 - (k + 0.5) / n, h = Math.sqrt(1 - y * y), t = k * 2.39996, q = 0.85 + 0.25 * lot(), p = [Math.cos(t) * h * r * q * 1.15, y * r * 1.05 * q, Math.sin(t) * h * r * q * 0.8], b = 0.75 + 0.5 * lot(); spots.push({ s, m: root.clone().multiply(at(...p, 0.3 - 0.8 * y, Math.atan2(p[0], p[2]) + lot() - 0.5, 0.5 * (lot() - 0.5), big * (0.4 + 0.25 * lot()))), c: g.map((v) => Math.min(1, v * b)), dark: 0.45 + 0.55 * y }); if (flowers && lot() < 0.10) flowers.push({ s, m: root.clone().multiply(at(p[0] * 1.08, p[1] * 1.08 + 0.05, p[2] * 1.08, 0.9 - 0.9 * y, Math.atan2(p[0], p[2]), 0, 0.8 + 0.5 * lot())), c: flowers.hue }) } }
   field() {
-    const { lot, long } = this, half = 2.9, green = '#6FA83A', leaves = [], tufts = [], flowers = Object.assign([], { hue: [1, 0.45, 0.70] }), card = single(leaf(0.62, 0.36, 0.14, 3), '#FFFFFF', K.leaf)
+    const { lot, long, quality } = this, half = 2.9, green = '#6FA83A', leaves = [], tufts = [], flowers = Object.assign([], { hue: [1, 0.45, 0.70] }), card = single(leaf(0.62, 0.36, 0.14, quality.round ?? 3), '#FFFFFF', K.leaf)
     this.along((b, a, e) => { this.strip(b, a, e, -half, half + 0.5, 0, '#D9793C', K.clay); this.strip(b, a, e, -34, -half, -0.02, green, K.grass, { step: 2 }); this.strip(b, a, e, half + 0.5, 16, -0.02, green, K.grass, { step: 2 }); for (const z of [-half + 0.12, -1.35, 0.32, 1.95, half + 0.36]) this.strip(b, a, e, z - 0.055, z + 0.055, 0.008, '#FFF6EA', K.paint) }, { casts: false })
     this.along((b, a, e) => {
       for (let s = a; s < e; s += 6.5) {
@@ -68,7 +68,7 @@ export class Set3D {
 
   // ---------------------------------------------------------------- the school in the tree
   school(room) {
-    const { lot, long } = this, back = -5.2, bay = 7.5, high = 7.6, green = [], ivy = [], card = single(leaf(0.62, 0.40, 0.16, 3), '#FFFFFF', K.leaf)
+    const { lot, long, quality } = this, back = -5.2, bay = 7.5, high = 7.6, green = [], ivy = [], card = single(leaf(0.62, 0.40, 0.16, quality.round ?? 3), '#FFFFFF', K.leaf)
     const tint = room === 'office' ? { wall: '#A36336', floor: '#B27640' } : room === 'stage' ? { wall: '#B06C3C', floor: '#C58449' } : room === 'wash' ? { wall: '#C27C40', floor: '#C98E55' } : WOOD
     // the floor: boards of the same width, each with a life of its own
     this.along((b, a, e) => { for (let k = 0; k < 17; k++) { const z = back - 0.4 + k * 0.72; for (let s = a - ((k * 1.7) % 3.4); s < e; s += 3.4) this.strip(b, Math.max(a, s), Math.min(e, s + 3.4), z, z + 0.72, 0, tint.floor, K.wood, { step: 1.7, edge: 0.45, seed: k * 5.3 + s * 0.71 }) } this.strip(b, a, e, -40, back - 0.4, -1.5, '#6FA83A', K.grass, { step: 3 }) }, { casts: false })

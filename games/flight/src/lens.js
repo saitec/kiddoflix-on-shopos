@@ -12,7 +12,7 @@ vec3 placeOf(vec2 uv, float d) { vec4 p = uUnproject * vec4(vec3(uv, d) * 2.0 - 
 // The film's air: clear air and mist, each gathering the sun along the line of sight through the sun's picture, and shafts of light laid by hand.
 // Fitted to the film's own frames: surface light keeps rgb * a of itself and gets rgb of ours.
 const mist = /* glsl */ `${head}${light}
-uniform highp sampler3D uNoise; uniform float uWorld, uFocal; uniform mat4 uProject; uniform float uAir, uReach, uMist, uExposure, uDoor; uniform int uSteps, uShafts; uniform vec4 uShaft[14]; uniform float uShaftLight[14];
+uniform highp sampler3D uNoise; uniform float uWorld, uFocal; uniform mat4 uProject; uniform float uAir, uReach, uMist, uExposure, uDoor, uShade; uniform int uSteps, uShafts; uniform vec4 uShaft[14]; uniform float uShaftLight[14];
 float hg(float g, float c) { float k = max(1.0 + g * g - 2.0 * g * c, 1e-3); return 0.0795775 * (1.0 - g * g) / (k * sqrt(k)); }
 float shaft(vec3 v, float d, vec4 at, float strength) {
   float b = dot(v, SUN), s2 = max(1.0 - b * b, 0.0144), sn = sqrt(s2); vec3 q = uEye - at.xyz;
@@ -44,7 +44,7 @@ void main() {
     #ifdef CONTACT
     if (dot(n, SUN) > 0.05) { for (int k = 0; k < 8; k++) { vec3 p = at + n * 0.004 * front + SUN * (float(k) + 0.3 + j) * 0.006 * front; vec4 q = uProject * vec4(p, 1.0); vec2 uv = q.xy / q.w * 0.5 + 0.5; float gap = q.w - away(texture(uDepth, uv).r); if (gap > 0.003 * front && gap < 0.05 * front) { ao = max(ao, (1.0 - float(k) / 9.0) * 0.40); break; } } }
     #endif
-    colour.a *= 1.0 - ao * smoothstep(260.0, 160.0, front);
+    colour.a *= 1.0 - uShade * ao * smoothstep(260.0, 160.0, front);
   }
 }`
 
@@ -262,7 +262,7 @@ void main() {
   if (uFaint > 0.0) { float e = smoothstep(1.25 - 1.05 * uFaint, 1.55 - 0.75 * uFaint, sqrt(r2) + 0.03 * sin(uWorldly * 7.0)); c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))) * 0.25, e * 0.92); }      // before we faint the edges close in
   float g = hash(gl_FragCoord.xy + fract(uFrame * 0.618034) * 961.0) + hash(gl_FragCoord.xy * 1.31 + fract(uFrame * 0.754877) * 577.0) - 1.0, l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c += g * uGrain * (0.30 + 2.8 * l * (1.0 - l));
-  colour = vec4(mix(c, uFadeTo, uFade), 1.0);
+  colour = vec4(mix(c, uFadeTo, uFade) + (hash(gl_FragCoord.xy * 1.7 + 31.0) + hash(gl_FragCoord.yx * 1.3 + 7.0) - 1.0) / 255.0, 1.0);      // no steps in soft haze
 }`
 
 // An eye gets used to the dark. The film set its light by hand for every moment; off its path a place can be darker than anything in the film, and only then
@@ -302,7 +302,7 @@ export class Lens {
     this.fine = new THREE.Scene(); this.front = new THREE.Scene()
     const u = (value) => ({ value })
     this.view = { uDepth: u(null), uUnproject: u(new THREE.Matrix4()), uEye: u(new THREE.Vector3()), uNearFar: u(new THREE.Vector2()), uSize: u(new THREE.Vector2()), uFrame: u(0) }
-    this.air = { uAir: u(1), uReach: u(520), uMist: u(1), uExposure: u(1), uSteps: u(quality.steps), uShafts: u(0), uShaft: u(Array.from({ length: 14 }, () => new THREE.Vector4(0, 0, 0, 1))), uShaftLight: u(new Array(14).fill(0)) }
+    this.air = { uAir: u(1), uReach: u(520), uMist: u(1), uShade: u(1), uExposure: u(1), uSteps: u(quality.steps), uShafts: u(0), uShaft: u(Array.from({ length: 14 }, () => new THREE.Vector4(0, 0, 0, 1))), uShaftLight: u(new Array(14).fill(0)) }
     this.glass = { uFocus: u(34), uOpening: u(0.14), uFocal: u(1280) }
     this.was = new THREE.Matrix4(); this.now = new THREE.Matrix4(); this.project = u(new THREE.Matrix4()); this.way = { uNow: u(this.now), uWas: u(this.was) }; this.pupils = [0, 1].map(() => picture(1, 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }))
     const v = this.view
@@ -321,7 +321,7 @@ export class Lens {
       shrink: new Pass(shrink, { uFrom: u(null), uKeep: u(0), uMilk: u(0.16) }),
       grow: new Pass(grow, { uFrom: u(null), uAdd: u(null), uSpread: u(1) }),
       pupil: new Pass(pupil, { uFrom: u(null), uHad: u(null), uExposure: this.air.uExposure, uQuick: u(new THREE.Vector2(1, 1)) }),
-      last: new Pass(last, { uFrom: u(null), uGlow: u(null), uCurve: u(null), uPupil: u(null), uSoft: u(null), uExposure: u(Math.SQRT2), uWide: u(null), uFlare: u(null), uMilky: u(0.05), uFringe: u(quality.fine ? 0.010 : 0), uCrisp: u(0.16), uFlaring: u(quality.fine ? 0.07 : 0), uGlowing: u(0.16 / 4), uGrain: u(0.0206), uWet: u(0), uFaint: u(0), uWorldly: u(0), uFrame: v.uFrame, uFade: u(0), uFadeTo: u(new THREE.Vector3()) }, {}),
+      last: new Pass(last, { uFrom: u(null), uGlow: u(null), uCurve: u(null), uPupil: u(null), uSoft: u(null), uExposure: u(Math.SQRT2), uWide: u(null), uFlare: u(null), uMilky: u(0.05), uFringe: u(quality.fine ? 0.005 : 0), uCrisp: u(0.16), uFlaring: u(quality.fine ? 0.07 : 0), uGlowing: u(0.16 / 4), uGrain: u(0.0206), uWet: u(0), uFaint: u(0), uWorldly: u(0), uFrame: v.uFrame, uFade: u(0), uFadeTo: u(new THREE.Vector3()) }, {}),
     }
   }
 
@@ -344,7 +344,7 @@ export class Lens {
   shift(camera) {
     this.now.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b) } return r }, k = (this.view.uFrame.value % 8) + 1, e = camera.projectionMatrix.elements
-    this.held = [e[8], e[9]]; e[8] += ((halton(k, 2) - 0.5) * 2) / this.w; e[9] += ((halton(k, 3) - 0.5) * 2) / this.h
+    this.held = [e[8], e[9]]; if (this.alone) return; e[8] += ((halton(k, 2) - 0.5) * 2) / this.w; e[9] += ((halton(k, 3) - 0.5) * 2) / this.h
   }
   still(camera) { const e = camera.projectionMatrix.elements; [e[8], e[9]] = this.held }
 
@@ -359,6 +359,7 @@ export class Lens {
 
   /** After the scene is drawn into this.scene: finish the picture on target (null is the screen). */
   finish(camera, target = null) {
+    this.before?.()      // the bench may hold something back (panel.js)
     const { renderer: r, passes: p, view: v } = this
     v.uEye.value.copy(camera.position)
     v.uNearFar.value.set(camera.near, camera.far)
@@ -371,7 +372,7 @@ export class Lens {
     p.calm.uniforms.uFrom.value = this.mistA.texture; p.calm.draw(r, this.mistB)
     p.compose.uniforms.uScene.value = this.scene.texture; p.compose.uniforms.uMist.value = this.mistB.texture; p.compose.draw(r, this.a)
     let from = this.a, to = this.b
-    p.settle.uniforms.uFrom.value = from.texture; p.settle.uniforms.uPast.value = this.pasts[0].texture; p.settle.uniforms.uKeepOn.value = first ? 0 : 1; p.settle.draw(r, this.pasts[1]); this.pasts.reverse()
+    p.settle.uniforms.uFrom.value = from.texture; p.settle.uniforms.uPast.value = this.pasts[0].texture; p.settle.uniforms.uKeepOn.value = first || this.alone ? 0 : 1; p.settle.draw(r, this.pasts[1]); this.pasts.reverse()
     from = this.pasts[0]; to = this.a
     p.pupil.uniforms.uFrom.value = from.texture; p.pupil.uniforms.uHad.value = this.pupils[0].texture; p.pupil.draw(r, this.pupils[1]); this.pupils.reverse()
     const swap = () => { from = to; to = to === this.a ? this.b : this.a }      // the picture the next one starts from is never painted over

@@ -3,6 +3,8 @@ import * as THREE from '../engine/three.js'
 import { CAST, figure, loadFigure } from '../engine/figures.js'
 import { Friend, Rabbit } from '../engine/pose.js'
 import { Lens } from '../engine/lens.js'
+import { bench } from '../engine/panel.js'
+import { tier } from '../engine/tier.js'
 import { Pace } from '../engine/pace.js'
 import { SunMap } from '../engine/sunmap.js'
 import { boards } from '../engine/kit.js'
@@ -16,8 +18,9 @@ import { Path } from './path.js'
 import { look } from './props.js'
 
 export const LEVELS = {
-  high: { samples: 0, steps: 20, taps: 32, map: 3072, shells: 16, leaves: 1, fine: true, pixels: 3.0e6, first: 1.6e6 },
-  middle: { samples: 0, steps: 14, taps: 20, map: 2048, shells: 12, leaves: 0.8, fine: true, pixels: 2.1e6, first: 1.3e6 },
+  ultra: { samples: 0, steps: 28, taps: 48, map: 4096, shells: 24, leaves: 1, round: 8, fine: true, pixels: 8.3e6, first: 3.0e6 },
+  high: { samples: 0, steps: 20, taps: 32, map: 3072, shells: 18, leaves: 1, round: 6, fine: true, pixels: 3.0e6, first: 1.6e6 },
+  middle: { samples: 0, steps: 14, taps: 20, map: 2048, shells: 12, leaves: 0.8, round: 4, fine: true, pixels: 2.1e6, first: 1.3e6 },
   low: { samples: 0, steps: 8, taps: 12, map: 1536, shells: 8, leaves: 0.55, pixels: 1.1e6, first: 0.8e6 },
 }
 // Who stands where: episode, who, in the middle of which stretch of the way (0 to 1), how far back.
@@ -26,7 +29,7 @@ const V = (a) => new THREE.Vector3(...a)
 
 export class Stage {
   constructor(canvas, base) {
-    const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700; this.level = new URLSearchParams(location.search).get('quality') ?? (small ? 'low' : 'high'); this.quality = { ...(LEVELS[this.level] ?? LEVELS.high) }; if (devicePixelRatio > 1.4) this.quality.samples = Math.min(2, this.quality.samples)
+    this.level = tier(); this.quality = { ...(LEVELS[this.level] ?? LEVELS.high) }; if (devicePixelRatio > 1.4) this.quality.samples = Math.min(2, this.quality.samples)
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); r.autoClear = false; Object.assign(this, { canvas, base, figures: new Map(), files: new Map(), calm: false, clock: 0, lost: false })
     this.shared = sharedLight(); this.sun = new SunMap(Math.min(this.quality.map, r.capabilities.maxTextureSize)); this.shared.uSunMap.value = this.sun.target.depthTexture; this.shared.uSunMatrix.value = this.sun.matrix; this.shared.uMaps.value = surfaces(r, this.level === 'low' ? 256 : 512); this.probe = new Probe(r, this.shared); this.lens = new Lens(r, this.shared, this.quality)
     this.camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.3, 220); this.scene = new THREE.Scene(); this.stuff = boards(this.shared); this.sparks = new Sparks(this.shared); this.bubbles = new Bubbles(this.shared); this.scene.add(this.sparks.points); this.pacer = new Pace(Math.min(1, Math.sqrt(this.quality.first / Math.min(this.quality.pixels, innerWidth * innerHeight * Math.min(devicePixelRatio, 2) ** 2))))
@@ -39,7 +42,7 @@ export class Stage {
   }
   file(name) { if (!this.files.has(name)) this.files.set(name, loadFigure(`${this.base}assets/${name}.bin.json`)); return this.files.get(name) }
   async figure(name) { const hero = name === 'hoppy', f = figure(await this.file(name), this.shared, { ...CAST[name], many: hero ? this.quality.shells : Math.ceil(this.quality.shells * 0.6) }); return f }
-  async wake() { this.hero = await this.figure('hoppy'); this.rabbit = new Rabbit(this.hero); this.scene.add(this.hero.root) }
+  async wake() { this.hero = await this.figure('hoppy'); this.rabbit = new Rabbit(this.hero); this.scene.add(this.hero.root); const { lens } = this; this.bench = bench(this, { switches: (hold, each) => ({ Sunbeams: each(lens.air.uBeams), 'Haze and fog': { list: [each(lens.air.uThick)] }, 'Mirror in the floor': { off() { lens.dull = true }, on() { lens.dull = false } } }), buffers: { 'Occlusion and air': () => [lens.mistB.texture, 3], 'Mirror in the floor': () => [lens.mistB.texture, 0], 'Own movement': () => [lens.moves.texture, 0, 20] } }) }
 
   /** Build an episode's set and call its cast. told: how far that is, from 0 to 1. */
   async open(level, told = () => {}) {

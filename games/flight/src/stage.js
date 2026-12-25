@@ -17,6 +17,8 @@ import { Predator } from './mantis.js'
 import { loadShapes } from './plants.js'
 import { CURTAIN, REGION, loadSet, openness, plantTexture } from './set.js'
 import { Silk } from './silk.js'
+import { bench } from '../engine/panel.js'
+import { tier } from '../engine/tier.js'
 import { SunMap } from './sunmap.js'
 import { Trail } from './trail.js'
 import { Valley } from './valley.js'
@@ -24,6 +26,7 @@ import { clamp, lerp, smooth, toward } from './maths.js'
 import { Pace } from './pace.js'
 
 const LEVELS = {
+  ultra: { samples: 0, fine: true, steps: 20, taps: 64, map: 4096, detail: 1, pixels: 8.3e6, first: 3.7e6 },
   high: { samples: 0, fine: true, steps: 14, taps: 48, map: 4096, detail: 1, pixels: 3.3e6, first: 2.1e6 },
   middle: { samples: 0, fine: true, steps: 10, taps: 32, map: 4096, detail: 0.8, pixels: 2.1e6, first: 1.5e6 },
   low: { samples: 0, steps: 6, taps: 16, map: 2048, detail: 0.5, pixels: 0.95e6, first: 0.95e6 },
@@ -40,8 +43,7 @@ export class Stage {
   /** What needs no file: the light, the lens and their programs, which are made while the forest is on its way. */
   constructor(canvas, base) {
     this.canvas = canvas; this.base = base
-    const small = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700
-    this.level = new URLSearchParams(location.search).get('quality') ?? (small ? 'low' : 'high')
+    this.level = tier()
     this.quality = { ...(LEVELS[this.level] ?? LEVELS.high) }
     if (devicePixelRatio > 1.4) this.quality.samples = Math.min(2, this.quality.samples)      // where pixels are small, two looks an edge are enough
     const renderer = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' })
@@ -80,6 +82,7 @@ export class Stage {
     const [flowers, self] = await first, sun = new THREE.Scene(); sun.add(new THREE.Mesh(forest.scene.children[0].geometry, forest.depthMaterial)); lens.front.add(self.front)
     await (this.turn = Promise.all([this.turn, this.prepare(lens.scene, forest.scene, flowers.scene, self.scene), this.prepare(this.sun.target, sun), this.prepare(lens.a, self.front), this.prepare(self.here, self.ask), this.prepare(self.target, self.inner)])); this.self = self; Object.assign(lens.passes.compose.uniforms, self.shades); await self.settle(this)
     this.add(flowers); this.add(self); this.shadows()
+    this.bench = bench(this, { switches: (hold, each) => ({ 'Sunbeams': each(lens.air.uAir), Mist: each(lens.air.uMist) }), buffers: { 'Hoppy by himself': () => [self.target.texture, 6, 2] } })
   }
 
   /** Everything else that lives in the forest arrives while the player reads the first line. */
