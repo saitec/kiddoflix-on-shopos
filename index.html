@@ -5,21 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kiddo Flix games</title>
 <meta name="description" content="Browser games starring Hoppy from Wild Wild School.">
+<link rel="preload" href="hop/fonts/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Baloo 2";font-weight:600;src:url(hop/fonts/baloo-2-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Baloo 2";font-weight:800;src:url(hop/fonts/baloo-2-latin-800-normal.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;margin:0}
-body{min-height:100vh;background:#1668F5;color:#14235A;font:600 18px/1.45 "Baloo 2","Trebuchet MS",system-ui,sans-serif;padding:clamp(24px,5vw,64px);display:grid;align-content:center;justify-items:center;gap:28px}
-h1{color:#FFFDF8;font-size:clamp(38px,8vw,84px);line-height:1;text-align:center;text-wrap:balance}
+body{min-height:100vh;background:#1668F5;color:#14235A;font:600 19px/1.45 "Baloo 2","Trebuchet MS",system-ui,sans-serif;padding:clamp(24px,5vw,64px);display:grid;align-content:center;justify-items:center;gap:28px}
+h1{font-weight:800;color:#FFFDF8;font-size:clamp(38px,8vw,84px);line-height:1;text-align:center;text-wrap:balance}
 main{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;width:100%}
 .card{width:min(560px,100%);background:#FFFDF8;border-radius:24px;overflow:hidden;color:inherit;text-decoration:none}
 .card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .card div{padding:18px 24px 24px}
-h2{font-size:28px;line-height:1.15;margin-bottom:4px}
+h2{font-size:30px;font-weight:800;line-height:1.15;margin-bottom:4px}
+.card div{display:grid;justify-items:start;gap:4px}
+.card b{margin-top:12px;background:#FFBC22;border-bottom:6px solid #C97F00;border-radius:999px;padding:8px 30px;font-size:22px;font-weight:800}
+.card:focus-visible{outline:5px solid #FFBC22;outline-offset:4px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:hover{transform:translateY(-6px)}}
+footer a{color:#FFFDF8}
 </style>
 </head>
 <body>
 <h1>Kiddo Flix games</h1>
 <main>
-<section class="card"><img src="flight.webp" alt="A paper forest with the Wild Wild School treehouse"><div><h2>Hoppy is still warming up</h2><p>The games are being finished. They will open from this page.</p></div></section>
+<a class="card" href="hop/"><img src="hop.jpg" width="960" height="540" alt="Hoppy running along the sports track past a hurdle and gold stars"><div><h2>Hoppy’s Big Hop</h2><p>Hop through five episodes of the show and collect the stars.</p><b>Play</b></div></a>
+<a class="card" href="flight/"><img src="flight.jpg" width="960" height="540" alt="Hoppy flying through the rain forest with his ears"><div><h2>Hoppy’s Big Flight</h2><p>Fly with your ears and turn gold into butterflies. The first load is about 28 MB.</p><b>Play</b></div></a>
 </main>
+<footer><a href="https://github.com/saitec/kiddoflix-on-shopos">See the whole project on GitHub</a></footer>
 </body>
 </html>
