@@ -66,7 +66,14 @@ void main() {
 
 const compose = /* glsl */ `${head}const vec3 SUN = vec3(${SUN.join(', ')});
 ${backdrop}
-uniform sampler2D uScene, uMist; uniform float uDoor;
+uniform sampler2D uScene, uMist, uHeroSun; uniform float uDoor, uHeroOn; uniform vec4 uHero[3];
+// Hoppy is not in this picture yet, but he sits in it: under him the petal loses the sky, and behind him the sun.
+float shaded(vec3 p, vec3 n) {
+  float open = 1.0, sun = 1.0;
+  for (int k = 0; k < 3; k++) { vec3 d = uHero[k].xyz - p; float r = uHero[k].w, l = length(d) + 1e-4, t = dot(d, SUN), off = sqrt(max(l * l - t * t, 0.0)), soft = 0.05 + 0.16 * max(t, 0.0);
+    open *= 1.0 - clamp(0.35 + 0.75 * dot(n, d / l), 0.0, 1.0) * min(r * r * 1.5 / (l * l), 1.0) * 0.80; if (t > 0.0) sun *= mix(1.0, smoothstep(r - soft, r + soft, off), 1.0 / (1.0 + t * 0.25)); }
+  return open * mix(1.0, sun, 0.60 * texelFetch(uHeroSun, ivec2(0), 0).r);
+}
 vec4 airAt(vec2 at, float z) {
   vec2 size = vec2(textureSize(uMist, 0)), f = fract(at * size - 0.5), base = (floor(at * size - 0.5) + 0.5) / size; vec4 m = vec4(0.0); float w = 0.0;
   for (int k = 0; k < 4; k++) {
@@ -94,6 +101,7 @@ void main() {
   }
   #endif
   if (sky > 0.0) { vec3 v = normalize(placeOf(vUv, 1.0) - uEye); s.rgb += sky * (behind(v) + halo(v) * (1.0 - uDoor)); }
+  if (uHeroOn > 0.0 && d < 1.0) { vec3 p = placeOf(vUv, d); if (distance(p, uHero[1].xyz) < 7.0) { vec3 n = normalize(cross(dFdx(p), dFdy(p))); if (dot(n, uEye - p) < 0.0) n = -n; s.rgb *= mix(1.0, shaded(p, n), uHeroOn); } }
   colour = vec4(s.rgb * air.a + air.rgb, front);      // alpha: how much of this point the nearer thing covers
 }`
 
@@ -304,7 +312,7 @@ export class Lens {
       settle: new Pass(settle, { ...v, ...this.way, uFrom: u(null), uPast: u(null), uKeepOn: u(0) }), flare: new Pass(flare, { uFrom: u(null) }),
       copy: new Pass(`${BRIEF} in vec2 vUv; out vec4 colour; uniform sampler2D uFrom; void main() { colour = texture(uFrom, vUv); }`, { uFrom: u(null) }),
       calm: new Pass(calm, { ...v, uFrom: u(null) }),
-      compose: new Pass(compose, { ...v, uScene: u(null), uMist: u(null), uDoor: shared.uDoor }, quality.samples ? { LOOKS: '' } : {}),
+      compose: new Pass(compose, { ...v, uScene: u(null), uMist: u(null), uDoor: shared.uDoor, uHero: u([0, 1, 2].map(() => new THREE.Vector4())), uHeroOn: u(0), uHeroSun: u(null) }, quality.samples ? { LOOKS: '' } : {}),
       prepare: new Pass(prepare, { ...v, ...this.glass, uFrom: u(null) }),
       gather: new Pass(gather, { ...v, uFrom: u(null), uSide: u(null), uTaps: u(quality.taps), uLargest: u(20) }),
       even: new Pass(even, { ...v, uFrom: u(null), uSide: u(null), uRing: u(2) }),

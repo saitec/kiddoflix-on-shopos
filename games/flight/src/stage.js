@@ -78,7 +78,7 @@ export class Stage {
     let made = 0; this.rest = REST.map(async (P) => { const part = await P.open(base, places, shared, this); await this.turn; await this.prepare(lens.scene, part.scene, part.clear); this.told?.(++made / (REST.length + 2)); return part })      // told: how much of the forest is ready; the last steps in furnish() count as two parts
     for (const r of this.rest) r.catch(() => {})              // whoever waits for them in furnish() hears of it
     const [flowers, self] = await first, sun = new THREE.Scene(); sun.add(new THREE.Mesh(forest.scene.children[0].geometry, forest.depthMaterial)); lens.front.add(self.front)
-    await (this.turn = Promise.all([this.turn, this.prepare(lens.scene, forest.scene, flowers.scene, self.scene), this.prepare(this.sun.target, sun), this.prepare(lens.a, self.front), this.prepare(self.here, self.ask), this.prepare(self.target, self.inner)])); this.self = self; await self.settle(this)
+    await (this.turn = Promise.all([this.turn, this.prepare(lens.scene, forest.scene, flowers.scene, self.scene), this.prepare(this.sun.target, sun), this.prepare(lens.a, self.front), this.prepare(self.here, self.ask), this.prepare(self.target, self.inner)])); this.self = self; Object.assign(lens.passes.compose.uniforms, self.shades); await self.settle(this)
     this.add(flowers); this.add(self); this.shadows()
   }
 
@@ -161,9 +161,9 @@ export class Stage {
     const { camera, shared, lens } = this, v = story.view(calm), jump = camera.position.distanceTo(new THREE.Vector3(...v.eye)) > 60
     camera.position.fromArray(v.eye); camera.quaternion.fromArray(v.quat); camera.updateMatrixWorld()
     shared.uWorld.value = story.world; shared.uDoor.value = story.door
-    lens.glass.uFocus.value = v.focus
+    const sit = this.self?.sit ?? 0, focus = v.focus + (sit ? (-this.self.body.position.z - v.focus) * sit * 0.85 : 0); lens.glass.uFocus.value = focus      // at a flower the lens looks at him
     // blur is the disc of something far away as a share of the picture's width; the opening that makes it is blur * focus * width / focal length
-    lens.glass.uOpening.value = v.blur * v.focus * 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect
+    lens.glass.uOpening.value = v.blur * focus * 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect
     this.light({ air: story.light('air'), reach: story.light('reach'), mist: story.light('mist'), soft: story.light('soft'), exposure: v.exposure, reveal: story.light('reveal'), face: story.light('face'), chase: story.light('chase'), hang: story.light('hang') })
     if (jump) lens.fresh = true
     if (lens.whole) this.forest.refine(3, this.quality.detail)
@@ -172,7 +172,7 @@ export class Stage {
     lens.passes.smear.uniforms.uShutter.value = calm * 0.5 * Math.min(1, 1 / 24 / gone)      // open for half the time between two pictures, as in the film, and never longer than there
     const last = lens.passes.last.uniforms; last.uFade.value = story.dark; last.uWet.value = calm ? story.wet : 0; last.uFaint.value += (clamp(story.mode === 'faint' ? 1 : story.thirst / 4) - last.uFaint.value) * toward(5, dt); last.uWorldly.value = story.clock
     // a zip opens the view a little, and stopping closes it again
-    const wide = 1 + 0.085 * calm * smooth(90, 420, story.mode === 'zip' || story.mode === 'thrown' ? story.bird.speed : 0); this.wide = lerp(this.wide ?? 1, wide, toward(wide > (this.wide ?? 1) ? 16 : 9, dt)); this.fieldOfView()
+    const wide = 1 + 0.05 * calm * smooth(90, 420, story.mode === 'zip' || story.mode === 'thrown' ? story.bird.speed : 0); this.wide = lerp(this.wide ?? 1, wide, toward(wide > (this.wide ?? 1) ? 11 : 5, dt)); this.fieldOfView()
     for (const p of this.parts) p.update(dt, story, events, this)
   }
 
@@ -192,7 +192,7 @@ export class Stage {
     lens.shift(camera); renderer.setRenderTarget(lens.scene); renderer.setClearColor(0x000000, 0); renderer.clear()
     renderer.render(this.solid, camera)
     if (this.clear.children.some((o) => o.visible)) { lens.keep(camera); renderer.render(this.clear, camera) }
-    if (!this.self.away) this.self.paint(renderer, camera, lens.w, lens.h)
+    if (!this.self.away) this.self.paint(renderer, camera, lens)
     lens.finish(camera); lens.still(camera)
   }
 
