@@ -83,7 +83,7 @@ One 4K page per lead: beauty shot, four-way turnaround, six faces, two close-ups
 python3 scripts/sheet.py hoppy --out sheets          # add --draft for a quick look
 ```
 
-The finished six are in `demo/cast`. Use them as reference images and as the picture everyone checks against.
+Use the sheets as reference images and as the picture everyone checks against.
 
 ## Changing a model
 

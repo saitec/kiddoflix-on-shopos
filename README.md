@@ -12,7 +12,9 @@
         c(")(")  Same bunny in every shot.
 ```
 
-Four Claude skills for *Wild Wild School*. Every one runs in code. We built and tested them on five finished episodes:
+![One shot sweeping through five looks](demo/stills/hero.webp)
+
+Five Claude skills for *Wild Wild School*. Every one runs in code. They model your cast in Blender, plan shots, change the look of finished footage, draw new scenes and check episodes before upload. We built and tested them on five finished episodes:
 
 - 🏃 Sports Day Mix-Up
 - 😴 Sleeping Principal
@@ -20,22 +22,53 @@ Four Claude skills for *Wild Wild School*. Every one runs in code. We built and 
 - 🎁 Hoppy's Big Show and Tell
 - 🥪 The Lunchbox Avalanche
 
-The 3D episodes stay the main show. These skills cover what goes around and inside them: a dream, a title card, a hand-washing song, and the check before you upload.
+```text
+   6 modelled leads   32 numbered looks + chalk   5 episodes checked   0 AI models used
+```
 
-## 🧰 The four skills
+## 🧰 The five skills
 
 | Skill | Use it when | What comes out |
 |---|---|---|
+| 🧊 [`kiddo-blender`](skills/kiddo-blender/SKILL.md) | You want to plan a shot before you generate it, or need the cast in 3D | Character sheets, storyboards, moving previews, guide clips and final frames |
 | 🎨 [`kiddo-looks`](skills/kiddo-looks/SKILL.md) | A scene should feel like a dream, a memory, a lesson or a song | One look, with the reason and the recipe |
 | 🖌️ [`kiddo-restyle`](skills/kiddo-restyle/SKILL.md) | You have a finished shot and want it in another look | The same shot, restyled, with its sound |
 | ✂️ [`kiddo-paper-scene`](skills/kiddo-paper-scene/SKILL.md) | You need a title card, a lesson recap or a song scene | A new clip drawn in code with your cast |
 | 🔍 [`kiddo-continuity`](skills/kiddo-continuity/SKILL.md) | An episode is about to ship, or a clip is about to be generated | A list of joins to check, and prompt blocks that keep the school the same |
 
+## 🧊 The cast, modelled in Blender
+
+Each lead is a real 3D model with fur strands, stitched cloth, wet eyes and a rig you can pose. Open the `.blend` files in Blender, or drive them from a text file.
+
+Six 4K character sheets are rendering and will appear here.
+
+## 🎥 Plan the shot, then finish it
+
+One text file holds the cameras and the acting. It makes the storyboard, the moving preview and the final frames.
+
+```text
+                    .-------------.
+                    | shots.json  |   who stands where, what the camera does
+                    '------+------'
+                           |
+        +------------------+------------------+
+        v                  v                  v
+  +-----------+      +-----------+      +-----------------+
+  | storyboard|  ->  |  preview  |  ->  |     final       |
+  | 1 minute  |      |  no fur   |      | A. Blender, fur |
+  +-----------+      +-----------+      | B. your video   |
+     fix the            cut it to       |    model, led   |
+     framing            the dialogue    |    by guides    |
+                                        +-----------------+
+```
+
+If you finish shots in a video model, export the **depth**, **normal** or **ID** guides. They tell the model where everyone stands. The character sheets tell it who they are.
+
 ## 🗺️ How they fit together
 
 ```text
-      an idea                               a finished episode
-         |                                          |
+      an idea ----> kiddo-blender           a finished episode
+         |          plan it in 3D                   |
          v                                          v
   +--------------+                         +------------------+
   | kiddo-looks  |                         | kiddo-continuity |
@@ -51,6 +84,14 @@ The 3D episodes stay the main show. These skills cover what goes around and insi
 | new surface   | | drawn from zero   |   ship it     cut away, restyle
 +---------------+ +-------------------+               or regenerate
 ```
+
+## 🎨 All 32 looks
+
+Every style from 101 to 219 is here, plus a chalkboard of our own. This is one shot in all of them:
+
+![One shot in 32 looks](demo/stills/wall-of-looks.jpg)
+
+🖼️ Before and after for each look, on a different shot: [the gallery](demo/looks/README.md). ▶️ In motion: [`showreel.mp4`](demo/after/showreel.mp4), [`wall-of-looks.mp4`](demo/after/wall-of-looks.mp4).
 
 ## 🪄 Before and after
 
@@ -89,6 +130,10 @@ Flat colour and brown ink. Best for slapstick, trailers and stickers.
 ▶️ Watch them move: originals in [`demo/before`](demo/before), results in [`demo/after`](demo/after).
 
 ## ✂️ Drawn from nothing
+
+A camera flight through a paper forest, from morning to night, up to the treehouse school. Twelve seconds, all code.
+
+![Paper flight to the school](demo/stills/flight.webp)
 
 All six characters are paper puppets in [`cast.js`](skills/kiddo-paper-scene/lib/cast.js). They cannot drift between shots, because each one is a function.
 
@@ -146,10 +191,10 @@ You need Python 3, Node and `ffmpeg`. From this folder, copy the skills into Cla
 mkdir -p ~/.claude/skills && cp -r skills/* ~/.claude/skills/
 ```
 
-Then install what the scripts use:
+The 3D scripts need Python 3.13, because Blender's own package does. Then install what the scripts use:
 
 ```bash
-pip install numpy opencv-python-headless
+pip install numpy opencv-python-headless bpy scipy scikit-image pillow
 ```
 
 ```bash
@@ -158,6 +203,7 @@ npm install playwright && npx playwright install chromium
 
 ## 💬 Ask in plain words
 
+- 🧊 "Board a scene where Hoppy hides behind the gift box and the principal rings the bell."
 - 🎨 "Which look suits the scene where Hoppy remembers his first day?"
 - 🖌️ "Restyle 1:14 to 1:20 of Sports Day in riso."
 - ✂️ "Make a title card for The Lunchbox Avalanche with the elephant and the monkey."
@@ -165,6 +211,20 @@ npm install playwright && npx playwright install chromium
 - 🔍 "Check this episode before we upload it."
 
 ## ⌨️ Or run the scripts yourself
+
+Board, preview and finish a 3D scene:
+
+```bash
+python3 skills/kiddo-blender/scripts/previs.py skills/kiddo-blender/shots/show-and-tell.json --still board.jpg
+```
+
+```bash
+python3 skills/kiddo-blender/scripts/previs.py skills/kiddo-blender/shots/show-and-tell.json --out previs.mp4
+```
+
+```bash
+python3 skills/kiddo-blender/scripts/previs.py skills/kiddo-blender/shots/show-and-tell.json --out final.mp4 --final
+```
 
 Restyle six seconds, starting at 1:14:
 
@@ -204,11 +264,13 @@ python3 skills/kiddo-continuity/scripts/qc.py episode.mov --out report
 ```text
 kiddoflix-skills/
 |-- skills/
+|   |-- kiddo-blender/       the 3D cast, sheets and previews
 |   |-- kiddo-looks/         pick a look
 |   |-- kiddo-restyle/       change a finished shot
 |   |-- kiddo-paper-scene/   draw a new clip
 |   `-- kiddo-continuity/    check an episode
 `-- demo/
+    |-- looks/               before and after for all 32 looks
     |-- before/              original shots
     |-- after/               restyled shots and paper clips
     |-- stills/              the pictures on this page
@@ -217,6 +279,9 @@ kiddoflix-skills/
 
 ## ⚠️ Good to know
 
+- 🧊 The 3D cast is matched by eye to finished frames. If the studio has its own rigs, swap them in.
+- 🧪 The guide clips are ready, but we have not run a video model on them yet.
+- 🐻 In some looks the wall recolour also catches the bear, the monkey, and close-ups of the tiger and giraffe. Add `--wall 0.3`, or pick `cel`, `gouache`, `riso`, `natural` or `nightglow`.
 - 🎵 The music in the hand-washing recap is a placeholder. Swap in the show's own music and voice.
 - 💡 The flash count is a first screen. The spinning fan at 1:20 in Lunchbox needs a proper photosensitivity test.
 - 📝 Only Hoppy's name appears in the episode titles. Please add the others to the [show bible](skills/kiddo-continuity/references/bible.md).
