@@ -71,9 +71,17 @@ One text file holds the cameras and the acting. It makes the storyboard, the mov
                                         +-----------------+
 ```
 
+Preview on the left, finished 3D on the right, from the same file:
+
+![Preview next to final](demo/stills/previs-to-final.webp)
+
 Here is a frame from Hoppy's Big Show and Tell, planned again from scratch:
 
 ![Episode frame, preview, final and depth guide](demo/stills/box-match.jpg)
+
+And the storyboard for a new five-shot scene:
+
+![Storyboard of five shots](demo/previs/board-final.jpg)
 
 If you finish shots in a video model, export the **depth**, **normal** or **ID** guides. They tell the model where everyone stands. The character sheets tell it who they are.
 
@@ -319,7 +327,7 @@ kiddoflix-on-shopos/
 |-- games/                   Hoppy's two browser games
 `-- demo/
     |-- cast/                six character sheets
-    |-- previs/              preview and guide videos
+    |-- previs/              storyboard, preview, final, guides
     |-- looks/               before and after for all 32 looks
     |-- before/              original shots
     |-- after/               restyled shots and paper clips

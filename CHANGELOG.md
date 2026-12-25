@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- 🎬 The six character sheets, a storyboard, and one scene as preview, guides and finished 3D are in `demo/`.
 - 🐰 Hoppy now really sits on the flowers in Big Flight: he finds a petal, lands on it, throws a shadow on it and takes on its light. Stamens pass in front of him. He has new fur in both games.
 - 🎥 The camera no longer trembles, swings after a zip or rocks with the mouse.
 - 🎛️ Both games have a graphics bench (press G), four quality tiers and a switch for every effect.
