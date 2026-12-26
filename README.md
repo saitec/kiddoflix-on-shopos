@@ -351,3 +351,5 @@ kiddoflix-on-shopos/
    ( . .)  | Class dismissed! |
    c(")(") '------------------'
 ```
+
+**Guides:** [Notes for agents](AGENTS.md) · [whose work we use](THIRD-PARTY.md)
