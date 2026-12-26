@@ -1,5 +1,7 @@
 # 🐰🎬 Kiddo Flix on ShopOS
 
+**Hosted version:** https://saitec.github.io/kiddoflix-on-shopos/
+
 ```text
   _  ___     _     _         _____ _ _
  | |/ (_) __| | __| | ___   |  ___| (_)_  __
